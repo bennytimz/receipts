@@ -1,0 +1,1414 @@
+{
+ "capturedAt": "2026-12-09",
+ "prs": [
+  {
+   "data": {
+    "rateLimit": {
+     "cost": 1,
+     "remaining": 4964,
+     "resetAt": "2026-12-09T02:22:44Z"
+    },
+    "user": {
+     "contributionsCollection": {
+      "restrictedContributionsCount": 0,
+      "pullRequestContributions": {
+       "pageInfo": {
+        "hasNextPage": false,
+        "endCursor": "cursor-1"
+       },
+       "nodes": [
+        {
+         "occurredAt": "2026-12-06T15:11:45Z",
+         "pullRequest": {
+          "id": "ID_1",
+          "number": 298,
+          "title": "Title 1",
+          "url": "https://github.com/owner-1/repo-1/pull/298",
+          "merged": false,
+          "mergedAt": null,
+          "state": "OPEN",
+          "additions": 573,
+          "deletions": 64,
+          "labels": {
+           "nodes": []
+          },
+          "repository": {
+           "nameWithOwner": "owner-1/repo-1",
+           "isPrivate": false,
+           "primaryLanguage": {
+            "name": "TypeScript"
+           }
+          }
+         }
+        },
+        {
+         "occurredAt": "2026-12-05T04:24:36Z",
+         "pullRequest": {
+          "id": "ID_2",
+          "number": 1,
+          "title": "Title 2",
+          "url": "https://github.com/owner-1/repo-2/pull/1",
+          "merged": true,
+          "mergedAt": "2026-12-08T01:14:45Z",
+          "state": "MERGED",
+          "additions": 54,
+          "deletions": 2,
+          "labels": {
+           "nodes": []
+          },
+          "repository": {
+           "nameWithOwner": "owner-1/repo-2",
+           "isPrivate": false,
+           "primaryLanguage": {
+            "name": "Python"
+           }
+          }
+         }
+        },
+        {
+         "occurredAt": "2026-11-11T17:29:42Z",
+         "pullRequest": {
+          "id": "ID_3",
+          "number": 351,
+          "title": "Title 3",
+          "url": "https://github.com/owner-1/repo-3/pull/351",
+          "merged": true,
+          "mergedAt": "2026-11-11T22:10:51Z",
+          "state": "MERGED",
+          "additions": 20,
+          "deletions": 11,
+          "labels": {
+           "nodes": []
+          },
+          "repository": {
+           "nameWithOwner": "owner-1/repo-3",
+           "isPrivate": false,
+           "primaryLanguage": {
+            "name": "JavaScript"
+           }
+          }
+         }
+        },
+        {
+         "occurredAt": "2026-07-03T02:23:35Z",
+         "pullRequest": {
+          "id": "ID_4",
+          "number": 167,
+          "title": "Title 4",
+          "url": "https://github.com/owner-2/repo-4/pull/167",
+          "merged": false,
+          "mergedAt": null,
+          "state": "CLOSED",
+          "additions": 192,
+          "deletions": 5,
+          "labels": {
+           "nodes": []
+          },
+          "repository": {
+           "nameWithOwner": "owner-2/repo-4",
+           "isPrivate": false,
+           "primaryLanguage": {
+            "name": "Python"
+           }
+          }
+         }
+        },
+        {
+         "occurredAt": "2026-07-03T02:04:51Z",
+         "pullRequest": {
+          "id": "ID_5",
+          "number": 166,
+          "title": "Title 5",
+          "url": "https://github.com/owner-2/repo-4/pull/166",
+          "merged": true,
+          "mergedAt": "2026-07-10T16:48:21Z",
+          "state": "MERGED",
+          "additions": 186,
+          "deletions": 1,
+          "labels": {
+           "nodes": []
+          },
+          "repository": {
+           "nameWithOwner": "owner-2/repo-4",
+           "isPrivate": false,
+           "primaryLanguage": {
+            "name": "Python"
+           }
+          }
+         }
+        },
+        {
+         "occurredAt": "2026-06-29T16:24:15Z",
+         "pullRequest": {
+          "id": "ID_6",
+          "number": 131,
+          "title": "Title 6",
+          "url": "https://github.com/owner-2/repo-5/pull/131",
+          "merged": true,
+          "mergedAt": "2026-06-30T09:44:42Z",
+          "state": "MERGED",
+          "additions": 229,
+          "deletions": 10,
+          "labels": {
+           "nodes": []
+          },
+          "repository": {
+           "nameWithOwner": "owner-2/repo-5",
+           "isPrivate": false,
+           "primaryLanguage": {
+            "name": "Rust"
+           }
+          }
+         }
+        },
+        {
+         "occurredAt": "2026-06-29T09:39:08Z",
+         "pullRequest": {
+          "id": "ID_7",
+          "number": 611,
+          "title": "Title 7",
+          "url": "https://github.com/owner-2/repo-6/pull/611",
+          "merged": false,
+          "mergedAt": null,
+          "state": "CLOSED",
+          "additions": 353,
+          "deletions": 0,
+          "labels": {
+           "nodes": []
+          },
+          "repository": {
+           "nameWithOwner": "owner-2/repo-6",
+           "isPrivate": false,
+           "primaryLanguage": {
+            "name": "TypeScript"
+           }
+          }
+         }
+        },
+        {
+         "occurredAt": "2026-06-29T03:12:06Z",
+         "pullRequest": {
+          "id": "ID_8",
+          "number": 608,
+          "title": "Title 8",
+          "url": "https://github.com/owner-2/repo-6/pull/608",
+          "merged": false,
+          "mergedAt": null,
+          "state": "CLOSED",
+          "additions": 154,
+          "deletions": 0,
+          "labels": {
+           "nodes": []
+          },
+          "repository": {
+           "nameWithOwner": "owner-2/repo-6",
+           "isPrivate": false,
+           "primaryLanguage": {
+            "name": "TypeScript"
+           }
+          }
+         }
+        },
+        {
+         "occurredAt": "2026-06-29T00:23:25Z",
+         "pullRequest": {
+          "id": "ID_9",
+          "number": 6575,
+          "title": "Title 9",
+          "url": "https://github.com/owner-3/repo-7/pull/6575",
+          "merged": false,
+          "mergedAt": null,
+          "state": "CLOSED",
+          "additions": 86,
+          "deletions": 17,
+          "labels": {
+           "nodes": [
+            {
+             "name": "label-1"
+            }
+           ]
+          },
+          "repository": {
+           "nameWithOwner": "owner-3/repo-7",
+           "isPrivate": false,
+           "primaryLanguage": {
+            "name": "Rust"
+           }
+          }
+         }
+        },
+        {
+         "occurredAt": "2026-06-28T23:51:55Z",
+         "pullRequest": {
+          "id": "ID_10",
+          "number": 129,
+          "title": "Title 10",
+          "url": "https://github.com/owner-2/repo-5/pull/129",
+          "merged": true,
+          "mergedAt": "2026-06-30T09:11:37Z",
+          "state": "MERGED",
+          "additions": 42,
+          "deletions": 5,
+          "labels": {
+           "nodes": []
+          },
+          "repository": {
+           "nameWithOwner": "owner-2/repo-5",
+           "isPrivate": false,
+           "primaryLanguage": {
+            "name": "Rust"
+           }
+          }
+         }
+        },
+        {
+         "occurredAt": "2026-06-28T23:44:18Z",
+         "pullRequest": {
+          "id": "ID_11",
+          "number": 128,
+          "title": "Title 6",
+          "url": "https://github.com/owner-2/repo-5/pull/128",
+          "merged": false,
+          "mergedAt": null,
+          "state": "CLOSED",
+          "additions": 324,
+          "deletions": 271,
+          "labels": {
+           "nodes": []
+          },
+          "repository": {
+           "nameWithOwner": "owner-2/repo-5",
+           "isPrivate": false,
+           "primaryLanguage": {
+            "name": "Rust"
+           }
+          }
+         }
+        },
+        {
+         "occurredAt": "2026-06-28T23:16:37Z",
+         "pullRequest": {
+          "id": "ID_12",
+          "number": 555,
+          "title": "Title 11",
+          "url": "https://github.com/owner-3/repo-8/pull/555",
+          "merged": false,
+          "mergedAt": null,
+          "state": "CLOSED",
+          "additions": 52,
+          "deletions": 6,
+          "labels": {
+           "nodes": []
+          },
+          "repository": {
+           "nameWithOwner": "owner-3/repo-8",
+           "isPrivate": false,
+           "primaryLanguage": {
+            "name": "Rust"
+           }
+          }
+         }
+        },
+        {
+         "occurredAt": "2026-04-20T22:54:42Z",
+         "pullRequest": {
+          "id": "ID_13",
+          "number": 13227,
+          "title": "Title 12",
+          "url": "https://github.com/owner-3/repo-9/pull/13227",
+          "merged": false,
+          "mergedAt": null,
+          "state": "CLOSED",
+          "additions": 18,
+          "deletions": 15,
+          "labels": {
+           "nodes": [
+            {
+             "name": "label-2"
+            },
+            {
+             "name": "label-3"
+            },
+            {
+             "name": "label-4"
+            },
+            {
+             "name": "label-5"
+            }
+           ]
+          },
+          "repository": {
+           "nameWithOwner": "owner-3/repo-9",
+           "isPrivate": false,
+           "primaryLanguage": {
+            "name": "Python"
+           }
+          }
+         }
+        },
+        {
+         "occurredAt": "2026-04-20T22:45:11Z",
+         "pullRequest": {
+          "id": "ID_14",
+          "number": 13218,
+          "title": "Title 13",
+          "url": "https://github.com/owner-3/repo-9/pull/13218",
+          "merged": false,
+          "mergedAt": null,
+          "state": "CLOSED",
+          "additions": 11,
+          "deletions": 1,
+          "labels": {
+           "nodes": [
+            {
+             "name": "label-2"
+            },
+            {
+             "name": "label-6"
+            },
+            {
+             "name": "label-3"
+            },
+            {
+             "name": "label-7"
+            },
+            {
+             "name": "label-8"
+            }
+           ]
+          },
+          "repository": {
+           "nameWithOwner": "owner-3/repo-9",
+           "isPrivate": false,
+           "primaryLanguage": {
+            "name": "Python"
+           }
+          }
+         }
+        },
+        {
+         "occurredAt": "2026-04-20T16:58:39Z",
+         "pullRequest": {
+          "id": "ID_15",
+          "number": 13118,
+          "title": "Title 14",
+          "url": "https://github.com/owner-3/repo-9/pull/13118",
+          "merged": false,
+          "mergedAt": null,
+          "state": "CLOSED",
+          "additions": 11,
+          "deletions": 0,
+          "labels": {
+           "nodes": [
+            {
+             "name": "label-2"
+            },
+            {
+             "name": "label-9"
+            },
+            {
+             "name": "label-10"
+            },
+            {
+             "name": "label-11"
+            }
+           ]
+          },
+          "repository": {
+           "nameWithOwner": "owner-3/repo-9",
+           "isPrivate": false,
+           "primaryLanguage": {
+            "name": "Python"
+           }
+          }
+         }
+        },
+        {
+         "occurredAt": "2026-04-20T16:47:56Z",
+         "pullRequest": {
+          "id": "ID_16",
+          "number": 13114,
+          "title": "Title 15",
+          "url": "https://github.com/owner-3/repo-9/pull/13114",
+          "merged": false,
+          "mergedAt": null,
+          "state": "CLOSED",
+          "additions": 2,
+          "deletions": 0,
+          "labels": {
+           "nodes": []
+          },
+          "repository": {
+           "nameWithOwner": "owner-3/repo-9",
+           "isPrivate": false,
+           "primaryLanguage": {
+            "name": "Python"
+           }
+          }
+         }
+        },
+        {
+         "occurredAt": "2026-04-20T15:09:11Z",
+         "pullRequest": {
+          "id": "ID_17",
+          "number": 13080,
+          "title": "Title 16",
+          "url": "https://github.com/owner-3/repo-9/pull/13080",
+          "merged": false,
+          "mergedAt": null,
+          "state": "CLOSED",
+          "additions": 13,
+          "deletions": 4,
+          "labels": {
+           "nodes": []
+          },
+          "repository": {
+           "nameWithOwner": "owner-3/repo-9",
+           "isPrivate": false,
+           "primaryLanguage": {
+            "name": "Python"
+           }
+          }
+         }
+        },
+        {
+         "occurredAt": "2026-04-20T01:07:44Z",
+         "pullRequest": {
+          "id": "ID_18",
+          "number": 12756,
+          "title": "Title 17",
+          "url": "https://github.com/owner-3/repo-9/pull/12756",
+          "merged": false,
+          "mergedAt": null,
+          "state": "OPEN",
+          "additions": 865,
+          "deletions": 4,
+          "labels": {
+           "nodes": [
+            {
+             "name": "label-12"
+            },
+            {
+             "name": "label-13"
+            },
+            {
+             "name": "label-14"
+            },
+            {
+             "name": "label-15"
+            },
+            {
+             "name": "label-16"
+            }
+           ]
+          },
+          "repository": {
+           "nameWithOwner": "owner-3/repo-9",
+           "isPrivate": false,
+           "primaryLanguage": {
+            "name": "Python"
+           }
+          }
+         }
+        },
+        {
+         "occurredAt": "2026-04-19T14:30:39Z",
+         "pullRequest": {
+          "id": "ID_19",
+          "number": 1128,
+          "title": "Title 18",
+          "url": "https://github.com/owner-4/repo-10/pull/1128",
+          "merged": false,
+          "mergedAt": null,
+          "state": "OPEN",
+          "additions": 704,
+          "deletions": 0,
+          "labels": {
+           "nodes": [
+            {
+             "name": "label-17"
+            },
+            {
+             "name": "label-18"
+            },
+            {
+             "name": "label-19"
+            }
+           ]
+          },
+          "repository": {
+           "nameWithOwner": "owner-4/repo-10",
+           "isPrivate": false,
+           "primaryLanguage": {
+            "name": "TypeScript"
+           }
+          }
+         }
+        },
+        {
+         "occurredAt": "2026-04-18T21:58:05Z",
+         "pullRequest": {
+          "id": "ID_20",
+          "number": 1126,
+          "title": "Title 19",
+          "url": "https://github.com/owner-4/repo-10/pull/1126",
+          "merged": false,
+          "mergedAt": null,
+          "state": "OPEN",
+          "additions": 808,
+          "deletions": 0,
+          "labels": {
+           "nodes": [
+            {
+             "name": "label-17"
+            },
+            {
+             "name": "label-18"
+            },
+            {
+             "name": "label-19"
+            }
+           ]
+          },
+          "repository": {
+           "nameWithOwner": "owner-4/repo-10",
+           "isPrivate": false,
+           "primaryLanguage": {
+            "name": "TypeScript"
+           }
+          }
+         }
+        },
+        {
+         "occurredAt": "2026-04-14T22:12:02Z",
+         "pullRequest": {
+          "id": "ID_21",
+          "number": 9885,
+          "title": "Title 20",
+          "url": "https://github.com/owner-3/repo-9/pull/9885",
+          "merged": false,
+          "mergedAt": null,
+          "state": "OPEN",
+          "additions": 937,
+          "deletions": 0,
+          "labels": {
+           "nodes": [
+            {
+             "name": "label-12"
+            },
+            {
+             "name": "label-13"
+            },
+            {
+             "name": "label-14"
+            },
+            {
+             "name": "label-8"
+            }
+           ]
+          },
+          "repository": {
+           "nameWithOwner": "owner-3/repo-9",
+           "isPrivate": false,
+           "primaryLanguage": {
+            "name": "Python"
+           }
+          }
+         }
+        },
+        {
+         "occurredAt": "2026-04-14T16:52:10Z",
+         "pullRequest": {
+          "id": "ID_22",
+          "number": 9771,
+          "title": "Title 21",
+          "url": "https://github.com/owner-3/repo-9/pull/9771",
+          "merged": false,
+          "mergedAt": null,
+          "state": "OPEN",
+          "additions": 1078,
+          "deletions": 0,
+          "labels": {
+           "nodes": [
+            {
+             "name": "label-12"
+            },
+            {
+             "name": "label-13"
+            },
+            {
+             "name": "label-14"
+            },
+            {
+             "name": "label-7"
+            },
+            {
+             "name": "label-8"
+            }
+           ]
+          },
+          "repository": {
+           "nameWithOwner": "owner-3/repo-9",
+           "isPrivate": false,
+           "primaryLanguage": {
+            "name": "Python"
+           }
+          }
+         }
+        },
+        {
+         "occurredAt": "2026-04-13T01:36:41Z",
+         "pullRequest": {
+          "id": "ID_23",
+          "number": 8716,
+          "title": "Title 22",
+          "url": "https://github.com/owner-3/repo-9/pull/8716",
+          "merged": false,
+          "mergedAt": null,
+          "state": "CLOSED",
+          "additions": 5,
+          "deletions": 4,
+          "labels": {
+           "nodes": []
+          },
+          "repository": {
+           "nameWithOwner": "owner-3/repo-9",
+           "isPrivate": false,
+           "primaryLanguage": {
+            "name": "Python"
+           }
+          }
+         }
+        },
+        {
+         "occurredAt": "2026-04-13T01:25:07Z",
+         "pullRequest": {
+          "id": "ID_24",
+          "number": 8712,
+          "title": "Title 23",
+          "url": "https://github.com/owner-3/repo-9/pull/8712",
+          "merged": false,
+          "mergedAt": null,
+          "state": "OPEN",
+          "additions": 455,
+          "deletions": 0,
+          "labels": {
+           "nodes": [
+            {
+             "name": "label-12"
+            },
+            {
+             "name": "label-10"
+            },
+            {
+             "name": "label-14"
+            },
+            {
+             "name": "label-20"
+            },
+            {
+             "name": "label-16"
+            }
+           ]
+          },
+          "repository": {
+           "nameWithOwner": "owner-3/repo-9",
+           "isPrivate": false,
+           "primaryLanguage": {
+            "name": "Python"
+           }
+          }
+         }
+        },
+        {
+         "occurredAt": "2026-04-13T00:33:58Z",
+         "pullRequest": {
+          "id": "ID_25",
+          "number": 8695,
+          "title": "Title 24",
+          "url": "https://github.com/owner-3/repo-9/pull/8695",
+          "merged": false,
+          "mergedAt": null,
+          "state": "CLOSED",
+          "additions": 390,
+          "deletions": 0,
+          "labels": {
+           "nodes": []
+          },
+          "repository": {
+           "nameWithOwner": "owner-3/repo-9",
+           "isPrivate": false,
+           "primaryLanguage": {
+            "name": "Python"
+           }
+          }
+         }
+        },
+        {
+         "occurredAt": "2026-02-22T01:55:44Z",
+         "pullRequest": {
+          "id": "ID_26",
+          "number": 2800,
+          "title": "Title 25",
+          "url": "https://github.com/owner-3/repo-7/pull/2800",
+          "merged": false,
+          "mergedAt": null,
+          "state": "CLOSED",
+          "additions": 424,
+          "deletions": 0,
+          "labels": {
+           "nodes": []
+          },
+          "repository": {
+           "nameWithOwner": "owner-3/repo-7",
+           "isPrivate": false,
+           "primaryLanguage": {
+            "name": "Rust"
+           }
+          }
+         }
+        },
+        {
+         "occurredAt": "2026-02-17T12:09:13Z",
+         "pullRequest": {
+          "id": "ID_27",
+          "number": 12,
+          "title": "Title 26",
+          "url": "https://github.com/owner-4/repo-11/pull/12",
+          "merged": false,
+          "mergedAt": null,
+          "state": "OPEN",
+          "additions": 16,
+          "deletions": 6,
+          "labels": {
+           "nodes": []
+          },
+          "repository": {
+           "nameWithOwner": "owner-4/repo-11",
+           "isPrivate": false,
+           "primaryLanguage": {
+            "name": "TypeScript"
+           }
+          }
+         }
+        },
+        {
+         "occurredAt": "2026-01-30T00:30:13Z",
+         "pullRequest": {
+          "id": "ID_28",
+          "number": 527,
+          "title": "Title 27",
+          "url": "https://github.com/owner-4/repo-12/pull/527",
+          "merged": false,
+          "mergedAt": null,
+          "state": "CLOSED",
+          "additions": 29,
+          "deletions": 61,
+          "labels": {
+           "nodes": []
+          },
+          "repository": {
+           "nameWithOwner": "owner-4/repo-12",
+           "isPrivate": false,
+           "primaryLanguage": {
+            "name": "TypeScript"
+           }
+          }
+         }
+        },
+        {
+         "occurredAt": "2026-01-28T01:30:54Z",
+         "pullRequest": {
+          "id": "ID_29",
+          "number": 521,
+          "title": "Title 28",
+          "url": "https://github.com/owner-4/repo-12/pull/521",
+          "merged": false,
+          "mergedAt": null,
+          "state": "CLOSED",
+          "additions": 29,
+          "deletions": 61,
+          "labels": {
+           "nodes": []
+          },
+          "repository": {
+           "nameWithOwner": "owner-4/repo-12",
+           "isPrivate": false,
+           "primaryLanguage": {
+            "name": "TypeScript"
+           }
+          }
+         }
+        }
+       ]
+      }
+     }
+    }
+   }
+  }
+ ],
+ "reviews": [
+  {
+   "data": {
+    "rateLimit": {
+     "cost": 1,
+     "remaining": 4963,
+     "resetAt": "2026-12-09T02:22:44Z"
+    },
+    "user": {
+     "contributionsCollection": {
+      "restrictedContributionsCount": 0,
+      "pullRequestReviewContributions": {
+       "pageInfo": {
+        "hasNextPage": false,
+        "endCursor": null
+       },
+       "nodes": []
+      }
+     }
+    }
+   }
+  }
+ ],
+ "issues": [
+  {
+   "data": {
+    "rateLimit": {
+     "cost": 1,
+     "remaining": 4962,
+     "resetAt": "2026-12-09T02:22:44Z"
+    },
+    "user": {
+     "contributionsCollection": {
+      "restrictedContributionsCount": 0,
+      "issueContributions": {
+       "pageInfo": {
+        "hasNextPage": false,
+        "endCursor": null
+       },
+       "nodes": []
+      }
+     }
+    }
+   }
+  }
+ ],
+ "commits": [
+  {
+   "data": {
+    "rateLimit": {
+     "cost": 1,
+     "remaining": 4961,
+     "resetAt": "2026-12-09T02:22:44Z"
+    },
+    "user": {
+     "contributionsCollection": {
+      "restrictedContributionsCount": 0,
+      "commitContributionsByRepository": [
+       {
+        "repository": {
+         "nameWithOwner": "owner-5/repo-13",
+         "isPrivate": false,
+         "primaryLanguage": {
+          "name": "JavaScript"
+         }
+        },
+        "contributions": {
+         "nodes": [
+          {
+           "occurredAt": "2026-01-13T08:00:00Z",
+           "commitCount": 1
+          },
+          {
+           "occurredAt": "2026-01-12T08:00:00Z",
+           "commitCount": 3
+          },
+          {
+           "occurredAt": "2026-01-11T08:00:00Z",
+           "commitCount": 6
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "data": {
+    "rateLimit": {
+     "cost": 1,
+     "remaining": 4960,
+     "resetAt": "2026-12-09T02:22:44Z"
+    },
+    "user": {
+     "contributionsCollection": {
+      "restrictedContributionsCount": 0,
+      "commitContributionsByRepository": [
+       {
+        "repository": {
+         "nameWithOwner": "owner-5/repo-14",
+         "isPrivate": false,
+         "primaryLanguage": {
+          "name": "TypeScript"
+         }
+        },
+        "contributions": {
+         "nodes": [
+          {
+           "occurredAt": "2026-05-10T07:00:00Z",
+           "commitCount": 4
+          }
+         ]
+        }
+       },
+       {
+        "repository": {
+         "nameWithOwner": "owner-5/repo-15",
+         "isPrivate": false,
+         "primaryLanguage": {
+          "name": "Rust"
+         }
+        },
+        "contributions": {
+         "nodes": [
+          {
+           "occurredAt": "2026-04-26T07:00:00Z",
+           "commitCount": 1
+          },
+          {
+           "occurredAt": "2026-04-25T07:00:00Z",
+           "commitCount": 2
+          }
+         ]
+        }
+       },
+       {
+        "repository": {
+         "nameWithOwner": "owner-6/repo-16",
+         "isPrivate": false,
+         "primaryLanguage": {
+          "name": "TypeScript"
+         }
+        },
+        "contributions": {
+         "nodes": [
+          {
+           "occurredAt": "2026-05-16T07:00:00Z",
+           "commitCount": 1
+          },
+          {
+           "occurredAt": "2026-04-27T07:00:00Z",
+           "commitCount": 1
+          }
+         ]
+        }
+       },
+       {
+        "repository": {
+         "nameWithOwner": "owner-6/repo-17",
+         "isPrivate": false,
+         "primaryLanguage": {
+          "name": "TypeScript"
+         }
+        },
+        "contributions": {
+         "nodes": [
+          {
+           "occurredAt": "2026-05-15T07:00:00Z",
+           "commitCount": 1
+          },
+          {
+           "occurredAt": "2026-05-14T07:00:00Z",
+           "commitCount": 1
+          }
+         ]
+        }
+       },
+       {
+        "repository": {
+         "nameWithOwner": "owner-6/repo-18",
+         "isPrivate": false,
+         "primaryLanguage": {
+          "name": "TypeScript"
+         }
+        },
+        "contributions": {
+         "nodes": [
+          {
+           "occurredAt": "2026-05-14T07:00:00Z",
+           "commitCount": 1
+          }
+         ]
+        }
+       },
+       {
+        "repository": {
+         "nameWithOwner": "owner-7/repo-19",
+         "isPrivate": false,
+         "primaryLanguage": {
+          "name": "TypeScript"
+         }
+        },
+        "contributions": {
+         "nodes": [
+          {
+           "occurredAt": "2026-05-13T07:00:00Z",
+           "commitCount": 1
+          }
+         ]
+        }
+       },
+       {
+        "repository": {
+         "nameWithOwner": "owner-3/repo-9",
+         "isPrivate": false,
+         "primaryLanguage": {
+          "name": "Python"
+         }
+        },
+        "contributions": {
+         "nodes": [
+          {
+           "occurredAt": "2026-04-20T07:00:00Z",
+           "commitCount": 1
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "data": {
+    "rateLimit": {
+     "cost": 1,
+     "remaining": 4959,
+     "resetAt": "2026-12-09T02:22:44Z"
+    },
+    "user": {
+     "contributionsCollection": {
+      "restrictedContributionsCount": 0,
+      "commitContributionsByRepository": [
+       {
+        "repository": {
+         "nameWithOwner": "owner-2/repo-5",
+         "isPrivate": false,
+         "primaryLanguage": {
+          "name": "Rust"
+         }
+        },
+        "contributions": {
+         "nodes": [
+          {
+           "occurredAt": "2026-06-30T07:00:00Z",
+           "commitCount": 2
+          }
+         ]
+        }
+       },
+       {
+        "repository": {
+         "nameWithOwner": "owner-2/repo-4",
+         "isPrivate": false,
+         "primaryLanguage": {
+          "name": "Python"
+         }
+        },
+        "contributions": {
+         "nodes": [
+          {
+           "occurredAt": "2026-07-10T07:00:00Z",
+           "commitCount": 1
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "data": {
+    "rateLimit": {
+     "cost": 1,
+     "remaining": 4958,
+     "resetAt": "2026-12-09T02:22:44Z"
+    },
+    "user": {
+     "contributionsCollection": {
+      "restrictedContributionsCount": 0,
+      "commitContributionsByRepository": [
+       {
+        "repository": {
+         "nameWithOwner": "owner-1/repo-2",
+         "isPrivate": false,
+         "primaryLanguage": {
+          "name": "Python"
+         }
+        },
+        "contributions": {
+         "nodes": [
+          {
+           "occurredAt": "2026-12-08T08:00:00Z",
+           "commitCount": 1
+          },
+          {
+           "occurredAt": "2026-11-28T08:00:00Z",
+           "commitCount": 2
+          },
+          {
+           "occurredAt": "2026-11-27T08:00:00Z",
+           "commitCount": 2
+          },
+          {
+           "occurredAt": "2026-11-26T08:00:00Z",
+           "commitCount": 6
+          },
+          {
+           "occurredAt": "2026-11-24T08:00:00Z",
+           "commitCount": 6
+          },
+          {
+           "occurredAt": "2026-11-23T08:00:00Z",
+           "commitCount": 10
+          },
+          {
+           "occurredAt": "2026-11-22T08:00:00Z",
+           "commitCount": 38
+          },
+          {
+           "occurredAt": "2026-11-15T08:00:00Z",
+           "commitCount": 18
+          },
+          {
+           "occurredAt": "2026-11-14T08:00:00Z",
+           "commitCount": 7
+          },
+          {
+           "occurredAt": "2026-11-13T08:00:00Z",
+           "commitCount": 24
+          }
+         ]
+        }
+       },
+       {
+        "repository": {
+         "nameWithOwner": "owner-7/repo-20",
+         "isPrivate": false,
+         "primaryLanguage": {
+          "name": "Python"
+         }
+        },
+        "contributions": {
+         "nodes": [
+          {
+           "occurredAt": "2026-11-13T08:00:00Z",
+           "commitCount": 8
+          },
+          {
+           "occurredAt": "2026-11-12T08:00:00Z",
+           "commitCount": 28
+          },
+          {
+           "occurredAt": "2026-11-11T08:00:00Z",
+           "commitCount": 22
+          }
+         ]
+        }
+       },
+       {
+        "repository": {
+         "nameWithOwner": "owner-7/repo-21",
+         "isPrivate": false,
+         "primaryLanguage": {
+          "name": "TypeScript"
+         }
+        },
+        "contributions": {
+         "nodes": [
+          {
+           "occurredAt": "2026-11-11T08:00:00Z",
+           "commitCount": 14
+          },
+          {
+           "occurredAt": "2026-11-10T08:00:00Z",
+           "commitCount": 22
+          },
+          {
+           "occurredAt": "2026-11-09T08:00:00Z",
+           "commitCount": 19
+          },
+          {
+           "occurredAt": "2026-11-08T08:00:00Z",
+           "commitCount": 1
+          },
+          {
+           "occurredAt": "2026-11-03T08:00:00Z",
+           "commitCount": 1
+          },
+          {
+           "occurredAt": "2026-11-02T08:00:00Z",
+           "commitCount": 1
+          }
+         ]
+        }
+       },
+       {
+        "repository": {
+         "nameWithOwner": "owner-8/repo-22",
+         "isPrivate": false,
+         "primaryLanguage": {
+          "name": "TypeScript"
+         }
+        },
+        "contributions": {
+         "nodes": [
+          {
+           "occurredAt": "2026-11-22T08:00:00Z",
+           "commitCount": 11
+          },
+          {
+           "occurredAt": "2026-11-21T08:00:00Z",
+           "commitCount": 37
+          },
+          {
+           "occurredAt": "2026-11-20T08:00:00Z",
+           "commitCount": 1
+          }
+         ]
+        }
+       },
+       {
+        "repository": {
+         "nameWithOwner": "owner-8/repo-23",
+         "isPrivate": false,
+         "primaryLanguage": {
+          "name": "TypeScript"
+         }
+        },
+        "contributions": {
+         "nodes": [
+          {
+           "occurredAt": "2026-12-09T08:00:00Z",
+           "commitCount": 24
+          }
+         ]
+        }
+       },
+       {
+        "repository": {
+         "nameWithOwner": "owner-8/repo-24",
+         "isPrivate": false,
+         "primaryLanguage": {
+          "name": "TypeScript"
+         }
+        },
+        "contributions": {
+         "nodes": [
+          {
+           "occurredAt": "2026-11-19T08:00:00Z",
+           "commitCount": 9
+          },
+          {
+           "occurredAt": "2026-11-16T08:00:00Z",
+           "commitCount": 1
+          },
+          {
+           "occurredAt": "2026-11-14T08:00:00Z",
+           "commitCount": 10
+          },
+          {
+           "occurredAt": "2026-11-13T08:00:00Z",
+           "commitCount": 1
+          }
+         ]
+        }
+       },
+       {
+        "repository": {
+         "nameWithOwner": "owner-9/repo-25",
+         "isPrivate": false,
+         "primaryLanguage": {
+          "name": "TypeScript"
+         }
+        },
+        "contributions": {
+         "nodes": [
+          {
+           "occurredAt": "2026-12-02T08:00:00Z",
+           "commitCount": 20
+          }
+         ]
+        }
+       },
+       {
+        "repository": {
+         "nameWithOwner": "owner-9/repo-26",
+         "isPrivate": false,
+         "primaryLanguage": {
+          "name": "TypeScript"
+         }
+        },
+        "contributions": {
+         "nodes": [
+          {
+           "occurredAt": "2026-12-06T08:00:00Z",
+           "commitCount": 3
+          },
+          {
+           "occurredAt": "2026-12-05T08:00:00Z",
+           "commitCount": 4
+          }
+         ]
+        }
+       },
+       {
+        "repository": {
+         "nameWithOwner": "owner-9/repo-27",
+         "isPrivate": false,
+         "primaryLanguage": {
+          "name": "TypeScript"
+         }
+        },
+        "contributions": {
+         "nodes": [
+          {
+           "occurredAt": "2026-12-03T08:00:00Z",
+           "commitCount": 7
+          }
+         ]
+        }
+       },
+       {
+        "repository": {
+         "nameWithOwner": "owner-1/repo-3",
+         "isPrivate": false,
+         "primaryLanguage": {
+          "name": "JavaScript"
+         }
+        },
+        "contributions": {
+         "nodes": [
+          {
+           "occurredAt": "2026-11-11T08:00:00Z",
+           "commitCount": 1
+          },
+          {
+           "occurredAt": "2026-11-10T08:00:00Z",
+           "commitCount": 1
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   }
+  }
+ ]
+}
