@@ -1,0 +1,128 @@
+{
+  "youtube": [
+    {
+      "beat": "hook",
+      "clip": "landing",
+      "from": "start",
+      "lines": [
+        "Every December, you sit down to write your year-end review.",
+        "And you can't remember what you did.",
+        "Receipts remembers."
+      ]
+    },
+    {
+      "beat": "why",
+      "clip": "sampleYear",
+      "from": "start",
+      "lines": [
+        "The work that matters most is the work that disappears.",
+        "Reviews. Fixes. Unblocking a teammate at five o'clock.",
+        "Receipts reads your GitHub year, so none of it gets lost."
+      ]
+    },
+    {
+      "beat": "connect",
+      "clip": "live",
+      "from": "sync",
+      "lines": [
+        "Connect GitHub through a read-only app.",
+        "Receipts reads twelve months of pull requests, reviews, issues and commits.",
+        "If GitHub hiccups, it saves its place and picks up where it stopped."
+      ]
+    },
+    {
+      "beat": "year",
+      "clip": "live",
+      "from": "year",
+      "lines": [
+        "Everything lands in Netlify Database, sorted into four piles.",
+        "Built. Fixed. Helped. Learned.",
+        "And every item links back to the real record on GitHub."
+      ]
+    },
+    {
+      "beat": "receipt",
+      "clip": "sampleReceipt",
+      "from": "start",
+      "zoom": { "x": 0.08, "y": 0.06, "w": 0.6, "h": 0.6 },
+      "lines": [
+        "Then it writes your Year Receipt.",
+        "Every sentence carries a receipt.",
+        "Tap one, and you see exactly which records back it up."
+      ]
+    },
+    {
+      "beat": "sneak",
+      "clip": "sampleReceipt",
+      "from": "sneak",
+      "zoom": { "x": 0.46, "y": 0.3, "w": 0.42, "h": 0.42 },
+      "lines": [
+        "But you don't have to take its word for it.",
+        "Try to sneak one past.",
+        "Claim ninety reviews, and the verifier cuts it. The number doesn't match the records.",
+        "Say sixty-one, the true number, and it stays."
+      ]
+    },
+    {
+      "beat": "writer",
+      "clip": "live",
+      "from": "write",
+      "lines": [
+        "Today, every receipt comes from the plain writer: careful templates, filled only from your evidence.",
+        "Drafting with AI through Netlify AI Gateway is designed and wired in behind the very same verifier.",
+        "It's switched off for now, so nothing unchecked ever reaches the page."
+      ]
+    },
+    {
+      "beat": "export",
+      "clip": "sampleReceipt",
+      "from": "export",
+      "then": { "clip": "live", "from": "privacy" },
+      "lines": [
+        "Copy it into your review form, download it as Markdown with footnotes, or print it.",
+        "And when you're done, one button deletes everything, and disconnects GitHub."
+      ]
+    },
+    {
+      "beat": "close",
+      "clip": "engineering",
+      "from": "start",
+      "lines": [
+        "Built on Netlify, with Netlify Database holding every record, and a server that checks every line.",
+        "Receipts. Your year, with proof.",
+        { "say": "Try the sample year at receipts-year dot netlify dot app.", "show": "Try the sample year at receipts-year.netlify.app" }
+      ]
+    }
+  ],
+  "x": [
+    {
+      "beat": "hook",
+      "clip": "landing",
+      "from": "start",
+      "lines": ["Forgot what you did this year?", "Receipts reads your GitHub year and writes it up."]
+    },
+    {
+      "beat": "receipt",
+      "clip": "sampleReceipt",
+      "from": "start",
+      "zoom": { "x": 0.08, "y": 0.06, "w": 0.6, "h": 0.6 },
+      "lines": ["Every sentence comes with a receipt."]
+    },
+    {
+      "beat": "sneak",
+      "clip": "sampleReceipt",
+      "from": "sneak",
+      "zoom": { "x": 0.46, "y": 0.3, "w": 0.42, "h": 0.42 },
+      "lines": ["Try to sneak one past. Claim ninety reviews, and it's cut.", "Say the true sixty-one, and it stays."]
+    },
+    {
+      "beat": "close",
+      "clip": "sampleYear",
+      "from": "start",
+      "lines": [
+        "Your year, with proof.",
+        { "say": "Free at receipts-year dot netlify dot app.", "show": "Free at receipts-year.netlify.app" }
+      ]
+    }
+  ]
+}
