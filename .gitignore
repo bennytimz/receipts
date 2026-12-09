@@ -15,3 +15,7 @@ video/out/*.mp4
 video/out/segments/
 video/public/footage/
 *.log
+video/footage/
+video/out/tmp/
+video/public/
+video/.browser
