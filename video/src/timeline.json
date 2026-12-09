@@ -1,252 +1,252 @@
 {
- "youtube": {
-  "total": 160.0,
-  "beatGap": 4.71,
-  "lines": [
-   {
-    "beat": 0,
-    "file": "voice/youtube-00.mp3",
-    "text": "Every December, you sit down to write your year-end review.",
-    "len": 3.888,
-    "start": 0.6
-   },
-   {
-    "beat": 0,
-    "file": "voice/youtube-01.mp3",
-    "text": "And you can't remember what you did.",
-    "len": 2.304,
-    "start": 4.838
-   },
-   {
-    "beat": 0,
-    "file": "voice/youtube-02.mp3",
-    "text": "Receipts remembers.",
-    "len": 1.92,
-    "start": 7.492
-   },
-   {
-    "beat": 1,
-    "file": "voice/youtube-03.mp3",
-    "text": "The work that matters most is the work that disappears.",
-    "len": 3.768,
-    "start": 14.122
-   },
-   {
-    "beat": 1,
-    "file": "voice/youtube-04.mp3",
-    "text": "Reviews. Fixes. Unblocking a teammate at five o'clock.",
-    "len": 4.992,
-    "start": 18.24
-   },
-   {
-    "beat": 1,
-    "file": "voice/youtube-05.mp3",
-    "text": "Receipts reads your GitHub year, so none of it gets lost.",
-    "len": 3.96,
-    "start": 23.582
-   },
-   {
-    "beat": 2,
-    "file": "voice/youtube-06.mp3",
-    "text": "Connect GitHub through a read-only app.",
-    "len": 2.928,
-    "start": 32.252
-   },
-   {
-    "beat": 2,
-    "file": "voice/youtube-07.mp3",
-    "text": "Receipts reads twelve months of pull requests, reviews, issues and commits.",
-    "len": 5.472,
-    "start": 35.53
-   },
-   {
-    "beat": 2,
-    "file": "voice/youtube-08.mp3",
-    "text": "If GitHub hiccups, it saves its place and picks up where it stopped.",
-    "len": 4.632,
-    "start": 41.352
-   },
-   {
-    "beat": 3,
-    "file": "voice/youtube-09.mp3",
-    "text": "Everything lands in Netlify Database, sorted into four piles.",
-    "len": 4.728,
-    "start": 50.694
-   },
-   {
-    "beat": 3,
-    "file": "voice/youtube-10.mp3",
-    "text": "Built. Fixed. Helped. Learned.",
-    "len": 3.936,
-    "start": 55.772
-   },
-   {
-    "beat": 3,
-    "file": "voice/youtube-11.mp3",
-    "text": "And every item links back to the real record on GitHub.",
-    "len": 3.72,
-    "start": 60.058
-   },
-   {
-    "beat": 4,
-    "file": "voice/youtube-12.mp3",
-    "text": "Then it writes your Year Receipt.",
-    "len": 2.16,
-    "start": 68.488
-   },
-   {
-    "beat": 4,
-    "file": "voice/youtube-13.mp3",
-    "text": "Every sentence carries a receipt.",
-    "len": 2.592,
-    "start": 70.998
-   },
-   {
-    "beat": 4,
-    "file": "voice/youtube-14.mp3",
-    "text": "Tap one, and you see exactly which records back it up.",
-    "len": 3.72,
-    "start": 73.94
-   },
-   {
-    "beat": 5,
-    "file": "voice/youtube-15.mp3",
-    "text": "But you don't have to take its word for it.",
-    "len": 2.4,
-    "start": 82.37
-   },
-   {
-    "beat": 5,
-    "file": "voice/youtube-16.mp3",
-    "text": "Try to sneak one past.",
-    "len": 1.92,
-    "start": 85.12
-   },
-   {
-    "beat": 5,
-    "file": "voice/youtube-17.mp3",
-    "text": "Claim ninety reviews, and the verifier cuts it. The number doesn't match the records.",
-    "len": 6.024,
-    "start": 87.39
-   },
-   {
-    "beat": 5,
-    "file": "voice/youtube-18.mp3",
-    "text": "Say sixty-one, the true number, and it stays.",
-    "len": 3.504,
-    "start": 93.764
-   },
-   {
-    "beat": 6,
-    "file": "voice/youtube-19.mp3",
-    "text": "Today, every receipt comes from the plain writer: careful templates, filled only from your evidence.",
-    "len": 6.792,
-    "start": 101.978
-   },
-   {
-    "beat": 6,
-    "file": "voice/youtube-20.mp3",
-    "text": "Drafting with AI through Netlify AI Gateway is designed and wired in behind the very same verifier.",
-    "len": 7.2,
-    "start": 109.12
-   },
-   {
-    "beat": 6,
-    "file": "voice/youtube-21.mp3",
-    "text": "It's switched off for now, so nothing unchecked ever reaches the page.",
-    "len": 4.464,
-    "start": 116.67
-   },
-   {
-    "beat": 7,
-    "file": "voice/youtube-22.mp3",
-    "text": "Copy it into your review form, download it as Markdown with footnotes, or print it.",
-    "len": 5.688,
-    "start": 125.844
-   },
-   {
-    "beat": 7,
-    "file": "voice/youtube-23.mp3",
-    "text": "And when you're done, one button deletes everything, and disconnects GitHub.",
-    "len": 5.496,
-    "start": 131.882
-   },
-   {
-    "beat": 8,
-    "file": "voice/youtube-24.mp3",
-    "text": "Built on Netlify, with Netlify Database holding every record, and a server that checks every line.",
-    "len": 7.512,
-    "start": 142.088
-   },
-   {
-    "beat": 8,
-    "file": "voice/youtube-25.mp3",
-    "text": "Receipts. Your year, with proof.",
-    "len": 3.312,
-    "start": 149.95
-   },
-   {
-    "beat": 8,
-    "file": "voice/youtube-26.mp3",
-    "text": "Try the sample year at receipts-year.netlify.app",
-    "len": 3.888,
-    "start": 153.612
-   }
-  ]
- },
- "x": {
-  "total": 30.0,
-  "beatGap": 2.03,
-  "lines": [
-   {
-    "beat": 0,
-    "file": "voice/x-00.mp3",
-    "text": "Forgot what you did this year?",
-    "len": 1.872,
-    "start": 0.6
-   },
-   {
-    "beat": 0,
-    "file": "voice/x-01.mp3",
-    "text": "Receipts reads your GitHub year and writes it up.",
-    "len": 3.216,
-    "start": 2.822
-   },
-   {
-    "beat": 1,
-    "file": "voice/x-02.mp3",
-    "text": "Every sentence comes with a receipt.",
-    "len": 2.712,
-    "start": 8.067
-   },
-   {
-    "beat": 2,
-    "file": "voice/x-03.mp3",
-    "text": "Try to sneak one past. Claim ninety reviews, and it's cut.",
-    "len": 4.608,
-    "start": 12.807
-   },
-   {
-    "beat": 2,
-    "file": "voice/x-04.mp3",
-    "text": "Say the true sixty-one, and it stays.",
-    "len": 3.048,
-    "start": 17.765
-   },
-   {
-    "beat": 3,
-    "file": "voice/x-05.mp3",
-    "text": "Your year, with proof.",
-    "len": 2.088,
-    "start": 22.842
-   },
-   {
-    "beat": 3,
-    "file": "voice/x-06.mp3",
-    "text": "Free at receipts-year.netlify.app",
-    "len": 3.12,
-    "start": 25.28
-   }
-  ]
- }
+  "youtube": {
+    "total": 160.0,
+    "beatGap": 4.71,
+    "lines": [
+      {
+        "beat": 0,
+        "file": "voice/youtube-00.mp3",
+        "text": "Every December, you sit down to write your year-end review.",
+        "len": 3.888,
+        "start": 0.6
+      },
+      {
+        "beat": 0,
+        "file": "voice/youtube-01.mp3",
+        "text": "And you can't remember what you did.",
+        "len": 2.304,
+        "start": 4.838
+      },
+      {
+        "beat": 0,
+        "file": "voice/youtube-02.mp3",
+        "text": "Receipts remembers.",
+        "len": 1.92,
+        "start": 7.492
+      },
+      {
+        "beat": 1,
+        "file": "voice/youtube-03.mp3",
+        "text": "The work that matters most is the work that disappears.",
+        "len": 3.768,
+        "start": 14.122
+      },
+      {
+        "beat": 1,
+        "file": "voice/youtube-04.mp3",
+        "text": "Reviews. Fixes. Unblocking a teammate at five o'clock.",
+        "len": 4.992,
+        "start": 18.24
+      },
+      {
+        "beat": 1,
+        "file": "voice/youtube-05.mp3",
+        "text": "Receipts reads your GitHub year, so none of it gets lost.",
+        "len": 3.96,
+        "start": 23.582
+      },
+      {
+        "beat": 2,
+        "file": "voice/youtube-06.mp3",
+        "text": "Connect GitHub through a read-only app.",
+        "len": 2.928,
+        "start": 32.252
+      },
+      {
+        "beat": 2,
+        "file": "voice/youtube-07.mp3",
+        "text": "Receipts reads twelve months of pull requests, reviews, issues and commits.",
+        "len": 5.472,
+        "start": 35.53
+      },
+      {
+        "beat": 2,
+        "file": "voice/youtube-08.mp3",
+        "text": "If GitHub hiccups, it saves its place and picks up where it stopped.",
+        "len": 4.632,
+        "start": 41.352
+      },
+      {
+        "beat": 3,
+        "file": "voice/youtube-09.mp3",
+        "text": "Everything lands in Netlify Database, sorted into four piles.",
+        "len": 4.728,
+        "start": 50.694
+      },
+      {
+        "beat": 3,
+        "file": "voice/youtube-10.mp3",
+        "text": "Built. Fixed. Helped. Learned.",
+        "len": 3.936,
+        "start": 55.772
+      },
+      {
+        "beat": 3,
+        "file": "voice/youtube-11.mp3",
+        "text": "And every item links back to the real record on GitHub.",
+        "len": 3.72,
+        "start": 60.058
+      },
+      {
+        "beat": 4,
+        "file": "voice/youtube-12.mp3",
+        "text": "Then it writes your Year Receipt.",
+        "len": 2.16,
+        "start": 68.488
+      },
+      {
+        "beat": 4,
+        "file": "voice/youtube-13.mp3",
+        "text": "Every sentence carries a receipt.",
+        "len": 2.592,
+        "start": 70.998
+      },
+      {
+        "beat": 4,
+        "file": "voice/youtube-14.mp3",
+        "text": "Tap one, and you see exactly which records back it up.",
+        "len": 3.72,
+        "start": 73.94
+      },
+      {
+        "beat": 5,
+        "file": "voice/youtube-15.mp3",
+        "text": "But you don't have to take its word for it.",
+        "len": 2.4,
+        "start": 82.37
+      },
+      {
+        "beat": 5,
+        "file": "voice/youtube-16.mp3",
+        "text": "Try to sneak one past.",
+        "len": 1.92,
+        "start": 85.12
+      },
+      {
+        "beat": 5,
+        "file": "voice/youtube-17.mp3",
+        "text": "Claim ninety reviews, and the verifier cuts it. The number doesn't match the records.",
+        "len": 6.024,
+        "start": 87.39
+      },
+      {
+        "beat": 5,
+        "file": "voice/youtube-18.mp3",
+        "text": "Say sixty-one, the true number, and it stays.",
+        "len": 3.504,
+        "start": 93.764
+      },
+      {
+        "beat": 6,
+        "file": "voice/youtube-19.mp3",
+        "text": "Today, every receipt comes from the plain writer: careful templates, filled only from your evidence.",
+        "len": 6.792,
+        "start": 101.978
+      },
+      {
+        "beat": 6,
+        "file": "voice/youtube-20.mp3",
+        "text": "Drafting with AI through Netlify AI Gateway is designed and wired in behind the very same verifier.",
+        "len": 7.2,
+        "start": 109.12
+      },
+      {
+        "beat": 6,
+        "file": "voice/youtube-21.mp3",
+        "text": "It's switched off for now, so nothing unchecked ever reaches the page.",
+        "len": 4.464,
+        "start": 116.67
+      },
+      {
+        "beat": 7,
+        "file": "voice/youtube-22.mp3",
+        "text": "Copy it into your review form, download it as Markdown with footnotes, or print it.",
+        "len": 5.688,
+        "start": 125.844
+      },
+      {
+        "beat": 7,
+        "file": "voice/youtube-23.mp3",
+        "text": "And when you're done, one button deletes everything, and disconnects GitHub.",
+        "len": 5.496,
+        "start": 131.882
+      },
+      {
+        "beat": 8,
+        "file": "voice/youtube-24.mp3",
+        "text": "Built on Netlify, with Netlify Database holding every record, and a server that checks every line.",
+        "len": 7.512,
+        "start": 142.088
+      },
+      {
+        "beat": 8,
+        "file": "voice/youtube-25.mp3",
+        "text": "Receipts. Your year, with proof.",
+        "len": 3.312,
+        "start": 149.95
+      },
+      {
+        "beat": 8,
+        "file": "voice/youtube-26.mp3",
+        "text": "Try the sample year at receipts-year.netlify.app",
+        "len": 3.888,
+        "start": 153.612
+      }
+    ]
+  },
+  "x": {
+    "total": 30.0,
+    "beatGap": 2.03,
+    "lines": [
+      {
+        "beat": 0,
+        "file": "voice/x-00.mp3",
+        "text": "Forgot what you did this year?",
+        "len": 1.872,
+        "start": 0.6
+      },
+      {
+        "beat": 0,
+        "file": "voice/x-01.mp3",
+        "text": "Receipts reads your GitHub year and writes it up.",
+        "len": 3.216,
+        "start": 2.822
+      },
+      {
+        "beat": 1,
+        "file": "voice/x-02.mp3",
+        "text": "Every sentence comes with a receipt.",
+        "len": 2.712,
+        "start": 8.067
+      },
+      {
+        "beat": 2,
+        "file": "voice/x-03.mp3",
+        "text": "Try to sneak one past. Claim ninety reviews, and it's cut.",
+        "len": 4.608,
+        "start": 12.807
+      },
+      {
+        "beat": 2,
+        "file": "voice/x-04.mp3",
+        "text": "Say the true sixty-one, and it stays.",
+        "len": 3.048,
+        "start": 17.765
+      },
+      {
+        "beat": 3,
+        "file": "voice/x-05.mp3",
+        "text": "Your year, with proof.",
+        "len": 2.088,
+        "start": 22.842
+      },
+      {
+        "beat": 3,
+        "file": "voice/x-06.mp3",
+        "text": "Free at receipts-year.netlify.app",
+        "len": 3.12,
+        "start": 25.28
+      }
+    ]
+  }
 }

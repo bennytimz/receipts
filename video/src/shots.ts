@@ -38,13 +38,27 @@ export const YOUTUBE: Beat[] = [
   {
     shots: [
       { clip: 'sampleReceipt', from: 11.6, to: m.sampleReceipt.cut + 0.4, region: SNEAK, until: [2, 1.2] },
-      { clip: 'sampleReceipt', from: m.sampleReceipt.cut + 0.4, to: m.sampleReceipt.kept + 0.3, region: SNEAK, until: [3, 1.6] },
-      { clip: 'sampleReceipt', from: m.sampleReceipt.kept + 0.3, to: m.sampleReceipt.export - 0.8, region: SNEAK },
+      {
+        clip: 'sampleReceipt',
+        from: m.sampleReceipt.cut + 0.4,
+        to: m.sampleReceipt.kept + 0.3,
+        region: SNEAK,
+        until: [3, 1.6],
+      },
+      {
+        clip: 'sampleReceipt',
+        from: m.sampleReceipt.kept + 0.3,
+        to: m.sampleReceipt.export - 0.8,
+        region: SNEAK,
+      },
     ],
     label: 'Try to sneak one past',
   },
   {
-    shots: [span('live', 'write', 'privacy', { x: 330, y: 80, w: 1260 }), span('sampleReceipt', 'start', 'proof', REPORT)],
+    shots: [
+      span('live', 'write', 'privacy', { x: 330, y: 80, w: 1260 }),
+      span('sampleReceipt', 'start', 'proof', REPORT),
+    ],
     label: 'Plain writer · AI drafting switched off',
   },
   { shots: [span('sampleReceipt', 'export', 'end'), span('live', 'privacy', 'end', COLUMN)] },
@@ -63,8 +77,19 @@ export const X: Beat[] = [
   {
     shots: [
       { clip: 'sampleReceipt', from: 12.0, to: m.sampleReceipt.cut + 0.4, region: SQ_SNEAK, until: [0, 2.6] },
-      { clip: 'sampleReceipt', from: m.sampleReceipt.cut + 0.4, to: m.sampleReceipt.kept + 0.3, region: SQ_SNEAK, until: [1, 1.4] },
-      { clip: 'sampleReceipt', from: m.sampleReceipt.kept + 0.3, to: m.sampleReceipt.export - 0.8, region: SQ_SNEAK },
+      {
+        clip: 'sampleReceipt',
+        from: m.sampleReceipt.cut + 0.4,
+        to: m.sampleReceipt.kept + 0.3,
+        region: SQ_SNEAK,
+        until: [1, 1.4],
+      },
+      {
+        clip: 'sampleReceipt',
+        from: m.sampleReceipt.kept + 0.3,
+        to: m.sampleReceipt.export - 0.8,
+        region: SQ_SNEAK,
+      },
     ],
     label: 'Try to sneak one past',
   },

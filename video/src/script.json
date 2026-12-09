@@ -90,7 +90,10 @@
       "lines": [
         "Built on Netlify, with Netlify Database holding every record, and a server that checks every line.",
         "Receipts. Your year, with proof.",
-        { "say": "Try the sample year at receipts-year dot netlify dot app.", "show": "Try the sample year at receipts-year.netlify.app" }
+        {
+          "say": "Try the sample year at receipts-year dot netlify dot app.",
+          "show": "Try the sample year at receipts-year.netlify.app"
+        }
       ]
     }
   ],
@@ -113,7 +116,10 @@
       "clip": "sampleReceipt",
       "from": "sneak",
       "zoom": { "x": 0.46, "y": 0.3, "w": 0.42, "h": 0.42 },
-      "lines": ["Try to sneak one past. Claim ninety reviews, and it's cut.", "Say the true sixty-one, and it stays."]
+      "lines": [
+        "Try to sneak one past. Claim ninety reviews, and it's cut.",
+        "Say the true sixty-one, and it stays."
+      ]
     },
     {
       "beat": "close",

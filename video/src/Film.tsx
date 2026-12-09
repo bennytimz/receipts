@@ -1,12 +1,5 @@
 import React from 'react';
-import {
-  AbsoluteFill,
-  interpolate,
-  Sequence,
-  staticFile,
-  useCurrentFrame,
-  useVideoConfig,
-} from 'remotion';
+import { AbsoluteFill, interpolate, Sequence, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
 import { Video } from '@remotion/media';
 import type { Beat, Shot } from './shots';
 
@@ -45,7 +38,17 @@ export function beatSpans(t: Timeline, beats: number) {
  * One shot: the footage plays at a rate that fits its share of the beat
  * (never slower than half speed), and a slow push-in keeps every frame moving.
  */
-function ShotView({ shot, frames, rate, out }: { shot: Shot; frames: number; rate: number; out: { w: number; h: number } }) {
+function ShotView({
+  shot,
+  frames,
+  rate,
+  out,
+}: {
+  shot: Shot;
+  frames: number;
+  rate: number;
+  out: { w: number; h: number };
+}) {
   const f = useCurrentFrame();
   const region = shot.region ?? { x: 0, y: 0, w: 1920 };
   const regionH = (region.w * out.h) / out.w;
@@ -61,7 +64,17 @@ function ShotView({ shot, frames, rate, out }: { shot: Shot; frames: number; rat
   const needed = frames * rate;
   return (
     <AbsoluteFill style={{ background: C.paper, overflow: 'hidden' }}>
-      <div style={{ position: 'absolute', left: tx, top: ty, width: 1920, height: 1080, transform: `scale(${s})`, transformOrigin: '0 0' }}>
+      <div
+        style={{
+          position: 'absolute',
+          left: tx,
+          top: ty,
+          width: 1920,
+          height: 1080,
+          transform: `scale(${s})`,
+          transformOrigin: '0 0',
+        }}
+      >
         <Video
           src={staticFile(`footage/${shot.clip}.mp4`)}
           trimBefore={Math.round(shot.from * FPS)}
@@ -77,7 +90,17 @@ function ShotView({ shot, frames, rate, out }: { shot: Shot; frames: number; rat
 
 const clampRate = (r: number) => Math.min(1.3, Math.max(0.35, r));
 
-function BeatView({ beat, frames, out, starts }: { beat: Beat; frames: number; out: { w: number; h: number }; starts: number[] }) {
+function BeatView({
+  beat,
+  frames,
+  out,
+  starts,
+}: {
+  beat: Beat;
+  frames: number;
+  out: { w: number; h: number };
+  starts: number[];
+}) {
   const f = useCurrentFrame();
   const anchored = beat.shots.some((s) => s.until);
   const footage = beat.shots.reduce((n, s) => n + (s.to - s.from) * FPS, 0);
@@ -95,7 +118,10 @@ function BeatView({ beat, frames, out, starts }: { beat: Beat; frames: number; o
     at += len;
     return p;
   });
-  const fade = interpolate(f, [0, 9, frames - 9, frames], [0, 1, 1, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const fade = interpolate(f, [0, 9, frames - 9, frames], [0, 1, 1, 0], {
+    extrapolateLeft: 'clamp',
+    extrapolateRight: 'clamp',
+  });
   const small = out.w < 1500;
   return (
     <AbsoluteFill style={{ opacity: fade }}>
@@ -136,7 +162,9 @@ function Captions({ lines, out }: { lines: Line[]; out: { w: number; h: number }
   if (!line) return null;
   const small = out.w < 1500;
   return (
-    <AbsoluteFill style={{ justifyContent: 'flex-end', alignItems: 'center', paddingBottom: small ? 70 : 64 }}>
+    <AbsoluteFill
+      style={{ justifyContent: 'flex-end', alignItems: 'center', paddingBottom: small ? 70 : 64 }}
+    >
       <div
         style={{
           maxWidth: small ? 940 : 1500,
@@ -165,11 +193,30 @@ function EndCard({ frames, out }: { frames: number; out: { w: number; h: number 
   return (
     <AbsoluteFill style={{ background: C.paper, opacity: o, justifyContent: 'center', alignItems: 'center' }}>
       <div style={{ textAlign: 'center', transform: `translateY(${lift}px)` }}>
-        <div style={{ fontFamily: 'Newsreader', fontSize: small ? 120 : 150, color: C.ink, lineHeight: 1 }}>Receipts</div>
-        <div style={{ fontFamily: 'Newsreader', fontStyle: 'italic', fontSize: small ? 60 : 72, color: C.helped, marginTop: 18 }}>
+        <div style={{ fontFamily: 'Newsreader', fontSize: small ? 120 : 150, color: C.ink, lineHeight: 1 }}>
+          Receipts
+        </div>
+        <div
+          style={{
+            fontFamily: 'Newsreader',
+            fontStyle: 'italic',
+            fontSize: small ? 60 : 72,
+            color: C.helped,
+            marginTop: 18,
+          }}
+        >
           Your year, with proof.
         </div>
-        <div style={{ fontFamily: 'Plex Mono', fontWeight: 500, fontSize: small ? 36 : 40, color: C.ink, marginTop: 44, letterSpacing: '0.02em' }}>
+        <div
+          style={{
+            fontFamily: 'Plex Mono',
+            fontWeight: 500,
+            fontSize: small ? 36 : 40,
+            color: C.ink,
+            marginTop: 44,
+            letterSpacing: '0.02em',
+          }}
+        >
           receipts-year.netlify.app
         </div>
         <div style={{ fontFamily: 'Plex Sans', fontSize: small ? 26 : 28, color: C.muted, marginTop: 22 }}>
@@ -211,7 +258,9 @@ export function Film({ beats, timeline, endCard }: { beats: Beat[]; timeline: Ti
             beat={beat}
             frames={spans[b]?.frames ?? 1}
             out={out}
-            starts={timeline.lines.filter((l) => l.beat === b).map((l) => l.start - (spans[b]?.from ?? 0) / FPS)}
+            starts={timeline.lines
+              .filter((l) => l.beat === b)
+              .map((l) => l.start - (spans[b]?.from ?? 0) / FPS)}
           />
         </Sequence>
       ))}
