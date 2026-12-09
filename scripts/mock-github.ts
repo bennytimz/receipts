@@ -137,7 +137,10 @@ ${[...no.searchParams].map(([k, v]) => `<input type="hidden" name="${k}" value="
 
     if (req.method === 'POST' && path === '/graphql') {
       if (!authed(req)) return send(res, 401, { message: 'Bad credentials' });
-      const q = JSON.parse(await body(req)) as { query: string; variables?: { after?: string | null } };
+      const q = JSON.parse(await body(req)) as {
+        query: string;
+        variables?: { after?: string | null; from?: string; to?: string };
+      };
       const phase = phaseOfQuery(q.query);
       if (!phase) return send(res, 200, { errors: [{ message: 'Unknown query' }] });
       await new Promise((r) => setTimeout(r, DELAY));
@@ -146,7 +149,12 @@ ${[...no.searchParams].map(([k, v]) => `<input type="hidden" name="${k}" value="
         return send(res, 502, { message: 'Server Error' });
       }
       pages++;
-      return send(res, 200, { data: fixturePage(events, phase, q.variables?.after ?? null, 2) });
+      // Like GitHub, only contributions inside [from, to) (commits are read in windows).
+      const v = q.variables ?? {};
+      const inWindow = events.filter(
+        (e) => (!v.from || e.occurredAt >= v.from) && (!v.to || e.occurredAt < v.to),
+      );
+      return send(res, 200, { data: fixturePage(inWindow, phase, v.after ?? null, 2) });
     }
 
     const grant = path.match(/^\/applications\/[^/]+\/grant$/);

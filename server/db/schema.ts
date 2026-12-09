@@ -113,6 +113,8 @@ export interface SyncCounts {
   issues: number;
   commits: number;
   repos: number;
+  /** Records GitHub returned empty or unusable (deleted, no access): skipped. */
+  skipped?: number;
 }
 
 export const syncRuns = pgTable(

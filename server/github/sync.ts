@@ -26,7 +26,10 @@ const Labels = z
 
 const REPO = 'repository { nameWithOwner isPrivate primaryLanguage { name } }';
 const RATE = 'rateLimit { cost remaining resetAt }';
-const wrap = (inner: string) => `query($login: String!, $from: DateTime!, $to: DateTime!, $after: String) {
+const wrap = (
+  inner: string,
+  paged = true,
+) => `query($login: String!, $from: DateTime!, $to: DateTime!${paged ? ', $after: String' : ''}) {
   ${RATE}
   user(login: $login) { contributionsCollection(from: $from, to: $to) { restrictedContributionsCount ${inner} } }
 }`;
@@ -39,91 +42,104 @@ export const QUERIES = {
     nodes { occurredAt pullRequestReview { id url state } pullRequest { number title author { login } ${REPO} } } }`),
   issues: wrap(`issueContributions(first: 50, after: $after) { pageInfo { hasNextPage endCursor }
     nodes { occurredAt issue { id number title url state closedAt labels(first: 5) { nodes { name } } ${REPO} } } }`),
-  commits: wrap(`commitContributionsByRepository(maxRepositories: 100) { ${REPO}
-    contributions(first: 100) { nodes { occurredAt commitCount } } }`),
+  // Commits are not paged by cursor: the year is read in quarter windows, each
+  // short enough (at most 92 days) to fit one repository's 100-day page.
+  commits: wrap(
+    `commitContributionsByRepository(maxRepositories: 100) { ${REPO}
+    contributions(first: 100) { nodes { occurredAt commitCount } } }`,
+    false,
+  ),
 } as const;
 
+// Real GitHub data has holes: deleted repositories, ghost users, and nodes the
+// app's token may not see (GitHub nulls them and reports a partial error).
+// So containers are validated loosely, every node on its own, and a node that
+// doesn't fit is skipped and counted instead of failing the whole sync.
 const collection = <T extends z.ZodTypeAny>(inner: T) =>
   z.object({
     user: z
-      .object({ contributionsCollection: z.object({ restrictedContributionsCount: z.number() }).and(inner) })
+      .object({
+        contributionsCollection: z
+          .object({ restrictedContributionsCount: z.number().nullish() })
+          .and(inner)
+          .nullable(),
+      })
       .nullable(),
   });
 
-const Conn = <T extends z.ZodTypeAny>(node: T) =>
-  z.object({ pageInfo: PageInfo, nodes: z.array(node.nullable()) });
+const Conn = z.object({ pageInfo: PageInfo, nodes: z.array(z.unknown()).nullable() });
+
+const Author = z.object({ login: z.string() }).nullish();
+
+export const NODES = {
+  prs: z.object({
+    occurredAt: z.string(),
+    pullRequest: z.object({
+      id: z.string(),
+      number: z.number(),
+      title: z.string(),
+      url: z.string(),
+      merged: z.boolean().nullish(),
+      mergedAt: z.string().nullish(),
+      state: z.string().nullish(),
+      additions: z.number().nullish(),
+      deletions: z.number().nullish(),
+      labels: Labels,
+      repository: Repo,
+    }),
+  }),
+  reviews: z.object({
+    occurredAt: z.string(),
+    pullRequestReview: z.object({ id: z.string(), url: z.string(), state: z.string().nullish() }),
+    pullRequest: z.object({
+      number: z.number(),
+      title: z.string(),
+      author: Author,
+      repository: Repo,
+    }),
+  }),
+  issues: z.object({
+    occurredAt: z.string(),
+    issue: z.object({
+      id: z.string(),
+      number: z.number(),
+      title: z.string(),
+      url: z.string(),
+      state: z.string().nullish(),
+      closedAt: z.string().nullish(),
+      labels: Labels,
+      repository: Repo,
+    }),
+  }),
+  commitRepo: z.object({
+    repository: Repo,
+    contributions: z.object({
+      nodes: z.array(z.object({ occurredAt: z.string(), commitCount: z.number() }).nullable()).nullable(),
+    }),
+  }),
+};
 
 export const SCHEMAS = {
-  prs: collection(
-    z.object({
-      pullRequestContributions: Conn(
-        z.object({
-          occurredAt: z.string(),
-          pullRequest: z.object({
-            id: z.string(),
-            number: z.number(),
-            title: z.string(),
-            url: z.string(),
-            merged: z.boolean(),
-            mergedAt: z.string().nullable(),
-            state: z.string(),
-            additions: z.number(),
-            deletions: z.number(),
-            labels: Labels,
-            repository: Repo,
-          }),
-        }),
-      ),
-    }),
-  ),
-  reviews: collection(
-    z.object({
-      pullRequestReviewContributions: Conn(
-        z.object({
-          occurredAt: z.string(),
-          pullRequestReview: z.object({ id: z.string(), url: z.string(), state: z.string() }),
-          pullRequest: z.object({
-            number: z.number(),
-            title: z.string(),
-            author: z.object({ login: z.string() }).nullable(),
-            repository: Repo,
-          }),
-        }),
-      ),
-    }),
-  ),
-  issues: collection(
-    z.object({
-      issueContributions: Conn(
-        z.object({
-          occurredAt: z.string(),
-          issue: z.object({
-            id: z.string(),
-            number: z.number(),
-            title: z.string(),
-            url: z.string(),
-            state: z.string(),
-            closedAt: z.string().nullable(),
-            labels: Labels,
-            repository: Repo,
-          }),
-        }),
-      ),
-    }),
-  ),
-  commits: collection(
-    z.object({
-      commitContributionsByRepository: z.array(
-        z.object({
-          repository: Repo,
-          contributions: z.object({
-            nodes: z.array(z.object({ occurredAt: z.string(), commitCount: z.number() }).nullable()),
-          }),
-        }),
-      ),
-    }),
-  ),
+  prs: collection(z.object({ pullRequestContributions: Conn })),
+  reviews: collection(z.object({ pullRequestReviewContributions: Conn })),
+  issues: collection(z.object({ issueContributions: Conn })),
+  commits: collection(z.object({ commitContributionsByRepository: z.array(z.unknown()).nullable() })),
 };
+
+/** Parses each node on its own; returns the good ones and how many were skipped. */
+function nodesOf<T extends z.ZodTypeAny>(
+  schema: T,
+  nodes: unknown[] | null,
+): { ok: z.infer<T>[]; skipped: number } {
+  const ok: z.infer<T>[] = [];
+  let skipped = 0;
+  for (const n of nodes ?? []) {
+    const r = schema.safeParse(n);
+    if (r.success) ok.push(r.data);
+    else skipped++;
+  }
+  return { ok, skipped };
+}
 
 type Phase = Exclude<SyncCursor['phase'], 'done'>;
 const PHASES: Phase[] = ['prs', 'reviews', 'issues', 'commits'];
@@ -132,6 +148,8 @@ export interface Page {
   events: YearEvent[];
   next: string | null;
   restricted: number;
+  /** Nodes that were null or unusable (deleted, inaccessible), skipped. */
+  skipped: number;
 }
 
 /** Where contributions come from: GitHub in production, recorded pages in tests. */
@@ -146,7 +164,8 @@ const repoFields = (r: z.infer<typeof Repo>) => ({
 });
 const labelNames = (l: z.infer<typeof Labels>) => (l?.nodes ?? []).flatMap((n) => (n ? [n.name] : []));
 
-function weekStart(iso: string): string {
+/** The Monday (UTC) of the week containing `iso`, as YYYY-MM-DD. */
+export function weekStart(iso: string): string {
   const d = new Date(iso);
   d.setUTCHours(0, 0, 0, 0);
   d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
@@ -155,100 +174,95 @@ function weekStart(iso: string): string {
 
 /** Maps one GraphQL page to events. Pure, so it is tested with recorded pages. */
 export function mapPage(phase: Phase, data: unknown): Page {
+  const empty = { events: [], next: null, restricted: 0, skipped: 0 };
   switch (phase) {
     case 'prs': {
-      const d = SCHEMAS.prs.parse(data);
-      const c = d.user?.contributionsCollection;
-      if (!c) return { events: [], next: null, restricted: 0 };
+      const c = SCHEMAS.prs.parse(data).user?.contributionsCollection;
+      if (!c) return empty;
       const conn = c.pullRequestContributions;
+      const { ok, skipped } = nodesOf(NODES.prs, conn.nodes);
       return {
-        restricted: c.restrictedContributionsCount,
+        restricted: c.restrictedContributionsCount ?? 0,
         next: conn.pageInfo.hasNextPage ? conn.pageInfo.endCursor : null,
-        events: conn.nodes.flatMap((n) => {
-          if (!n) return [];
+        skipped,
+        events: ok.map((n) => {
           const pr = n.pullRequest;
-          return [
-            {
-              id: `pr:${pr.id}`,
-              kind: pr.merged ? 'pr_merged' : 'pr_authored',
-              ...repoFields(pr.repository),
-              title: pr.title,
-              url: pr.url,
-              occurredAt: n.occurredAt,
-              meta: {
-                number: pr.number,
-                additions: pr.additions,
-                deletions: pr.deletions,
-                labels: labelNames(pr.labels),
-                state: pr.state,
-              },
-            } satisfies YearEvent,
-          ];
+          const merged = pr.merged ?? !!pr.mergedAt;
+          return {
+            id: `pr:${pr.id}`,
+            kind: merged ? 'pr_merged' : 'pr_authored',
+            ...repoFields(pr.repository),
+            title: pr.title,
+            url: pr.url,
+            occurredAt: n.occurredAt,
+            meta: {
+              number: pr.number,
+              additions: pr.additions ?? undefined,
+              deletions: pr.deletions ?? undefined,
+              labels: labelNames(pr.labels),
+              state: pr.state ?? undefined,
+            },
+          } satisfies YearEvent;
         }),
       };
     }
     case 'reviews': {
-      const d = SCHEMAS.reviews.parse(data);
-      const c = d.user?.contributionsCollection;
-      if (!c) return { events: [], next: null, restricted: 0 };
+      const c = SCHEMAS.reviews.parse(data).user?.contributionsCollection;
+      if (!c) return empty;
       const conn = c.pullRequestReviewContributions;
+      const { ok, skipped } = nodesOf(NODES.reviews, conn.nodes);
       return {
-        restricted: c.restrictedContributionsCount,
+        restricted: c.restrictedContributionsCount ?? 0,
         next: conn.pageInfo.hasNextPage ? conn.pageInfo.endCursor : null,
-        events: conn.nodes.flatMap((n) =>
-          n
-            ? [
-                {
-                  id: `review:${n.pullRequestReview.id}`,
-                  kind: 'review_given' as const,
-                  ...repoFields(n.pullRequest.repository),
-                  title: n.pullRequest.title,
-                  url: n.pullRequestReview.url,
-                  occurredAt: n.occurredAt,
-                  meta: {
-                    number: n.pullRequest.number,
-                    author: n.pullRequest.author?.login,
-                    state: n.pullRequestReview.state,
-                  },
-                },
-              ]
-            : [],
-        ),
+        skipped,
+        events: ok.map((n): YearEvent => ({
+          id: `review:${n.pullRequestReview.id}`,
+          kind: 'review_given',
+          ...repoFields(n.pullRequest.repository),
+          title: n.pullRequest.title,
+          url: n.pullRequestReview.url,
+          occurredAt: n.occurredAt,
+          meta: {
+            number: n.pullRequest.number,
+            // A deleted account shows as null (GitHub's "ghost").
+            author: n.pullRequest.author?.login ?? undefined,
+            state: n.pullRequestReview.state ?? undefined,
+          },
+        })),
       };
     }
     case 'issues': {
-      const d = SCHEMAS.issues.parse(data);
-      const c = d.user?.contributionsCollection;
-      if (!c) return { events: [], next: null, restricted: 0 };
+      const c = SCHEMAS.issues.parse(data).user?.contributionsCollection;
+      if (!c) return empty;
       const conn = c.issueContributions;
+      const { ok, skipped } = nodesOf(NODES.issues, conn.nodes);
       return {
-        restricted: c.restrictedContributionsCount,
+        restricted: c.restrictedContributionsCount ?? 0,
         next: conn.pageInfo.hasNextPage ? conn.pageInfo.endCursor : null,
-        events: conn.nodes.flatMap((n) => {
-          if (!n) return [];
+        skipped,
+        events: ok.map((n): YearEvent => {
           const i = n.issue;
-          return [
-            {
-              id: `issue:${i.id}`,
-              kind: i.state === 'CLOSED' ? ('issue_closed' as const) : ('issue_opened' as const),
-              ...repoFields(i.repository),
-              title: i.title,
-              url: i.url,
-              occurredAt: n.occurredAt,
-              meta: { number: i.number, labels: labelNames(i.labels), state: i.state },
-            },
-          ];
+          const closed = i.state === 'CLOSED' || !!i.closedAt;
+          return {
+            id: `issue:${i.id}`,
+            kind: closed ? 'issue_closed' : 'issue_opened',
+            ...repoFields(i.repository),
+            title: i.title,
+            url: i.url,
+            occurredAt: n.occurredAt,
+            meta: { number: i.number, labels: labelNames(i.labels), state: i.state ?? undefined },
+          };
         }),
       };
     }
     case 'commits': {
-      const d = SCHEMAS.commits.parse(data);
-      const c = d.user?.contributionsCollection;
-      if (!c) return { events: [], next: null, restricted: 0 };
+      const c = SCHEMAS.commits.parse(data).user?.contributionsCollection;
+      if (!c) return empty;
+      const { ok, skipped } = nodesOf(NODES.commitRepo, c.commitContributionsByRepository);
       // Commits arrive per repo per day; they are grouped per repo per week.
       const batches = new Map<string, YearEvent>();
-      for (const r of c.commitContributionsByRepository) {
-        for (const n of r.contributions.nodes) {
+      for (const r of ok) {
+        for (const n of r.contributions.nodes ?? []) {
           if (!n) continue;
           const week = weekStart(n.occurredAt);
           const key = `commits:${r.repository.nameWithOwner}:${week}`;
@@ -266,9 +280,34 @@ export function mapPage(phase: Phase, data: unknown): Page {
           });
         }
       }
-      return { events: [...batches.values()], next: null, restricted: c.restrictedContributionsCount };
+      return {
+        events: [...batches.values()],
+        next: null,
+        restricted: c.restrictedContributionsCount ?? 0,
+        skipped,
+      };
     }
   }
+}
+
+/** The year is read in this many windows for commits (see QUERIES.commits). */
+export const COMMIT_WINDOWS = 4;
+
+/**
+ * The [from, to) of commit window `w` (0-based) within the year. Inner
+ * boundaries fall on a Monday (UTC), so no week is split across two windows:
+ * commit batches are per repo per week, and each must be counted whole.
+ * Each window is at most 97 days, inside one repository's 100-day page.
+ */
+export function commitWindow(from: Date, to: Date, w: number): { from: Date; to: Date } {
+  const span = (to.getTime() - from.getTime()) / COMMIT_WINDOWS;
+  const edge = (i: number) => {
+    if (i <= 0) return from;
+    if (i >= COMMIT_WINDOWS) return to;
+    const monday = new Date(`${weekStart(new Date(from.getTime() + i * span).toISOString())}T00:00:00Z`);
+    return monday.getTime() <= from.getTime() ? from : monday;
+  };
+  return { from: edge(w), to: edge(w + 1) };
 }
 
 export function githubSource(
@@ -280,6 +319,23 @@ export function githubSource(
 ): ContributionSource {
   return {
     async page(phase, after) {
+      if (phase === 'commits') {
+        // For commits, the cursor is the window index.
+        const w = Number(after ?? 0);
+        const win = commitWindow(from, to, w);
+        const next = w + 1 < COMMIT_WINDOWS ? String(w + 1) : null;
+        // A short (incremental) range can leave a window empty: nothing to ask.
+        if (win.from.getTime() >= win.to.getTime()) return { events: [], next, restricted: 0, skipped: 0 };
+        const data = await graphql(
+          token,
+          QUERIES.commits,
+          { login, from: win.from.toISOString(), to: win.to.toISOString() },
+          z.unknown(),
+          onRate,
+        );
+        const page = mapPage('commits', data);
+        return { ...page, next };
+      }
       const data = await graphql(
         token,
         QUERIES[phase],
@@ -345,6 +401,7 @@ export async function runSync(o: RunOptions): Promise<{ counts: SyncCounts; rest
     const page = await o.source.page(phase, cursor.after);
     pages++;
     restricted = Math.max(restricted, page.restricted);
+    counts.skipped = (counts.skipped ?? 0) + page.skipped;
     await store.upsertEvents(o.db, o.userId, page.events);
     if (phase === 'commits') counts.commits += page.events.reduce((n, e) => n + (e.meta.commits ?? 0), 0);
     else counts[COUNT_KEY[phase]] += page.events.length;

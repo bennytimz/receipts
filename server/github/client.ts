@@ -90,6 +90,17 @@ export async function ghFetch(
   }
 }
 
+/** A path with list indexes as #: safe to log (no names, no titles). */
+export const redactPath = (p: readonly PropertyKey[]) =>
+  p.map((x) => (typeof x === 'number' ? '#' : String(x))).join('.') || '(root)';
+
+/** Error types and paths, never messages (they can quote repository names). */
+export const describeErrors = (errors: { type?: string; path?: (string | number)[] }[]) =>
+  errors
+    .slice(0, 3)
+    .map((e) => `${e.type ?? 'error'} at ${redactPath(e.path ?? [])}`)
+    .join(', ');
+
 export async function graphql<T>(
   token: string,
   query: string,
@@ -107,18 +118,34 @@ export async function graphql<T>(
     },
     { onRate },
   );
-  const body = (await res.json()) as { data?: unknown; errors?: { type?: string; message: string }[] };
+  const body = (await res.json()) as {
+    data?: unknown;
+    errors?: { type?: string; message: string; path?: (string | number)[] }[];
+  };
   if (body.errors?.length) {
     if (body.errors.some((e) => e.type === 'RATE_LIMITED'))
       throw new GitHubError('GitHub rate limit reached', 200, 'rate_limited', Date.now() + 60_000);
-    throw new GitHubError(
-      `GitHub GraphQL error: ${body.errors.map((e) => e.type ?? 'error').join(', ')}`,
-      200,
-      'bad_response',
+    // Partial errors: GitHub nulls the nodes it won't show (a deleted repository,
+    // one the app can't see) and still returns the rest. Those nodes are skipped
+    // downstream. Anything else (a broken query, no data) is a real failure.
+    const inNodes = (e: { path?: (string | number)[] }) => !!e.path?.some((x) => typeof x === 'number');
+    if (body.data == null || !body.errors.every(inNodes))
+      throw new GitHubError(`GitHub GraphQL error: ${describeErrors(body.errors)}`, 200, 'bad_response');
+    // Types and index-free paths only: safe to log.
+    console.info(
+      `[receipts] github partial ${JSON.stringify({ count: body.errors.length, sample: describeErrors(body.errors) })}`,
     );
   }
   const parsed = schema.safeParse(body.data);
-  if (!parsed.success) throw new GitHubError('GitHub sent a response we did not expect', 200, 'bad_response');
+  if (!parsed.success)
+    throw new GitHubError(
+      `GitHub sent a response we did not expect: ${parsed.error.issues
+        .slice(0, 3)
+        .map((i) => `${i.code} at ${redactPath(i.path)}`)
+        .join(', ')}`,
+      200,
+      'bad_response',
+    );
   const rl = (body.data as { rateLimit?: { remaining: number; resetAt: string; cost: number } }).rateLimit;
   if (rl) onRate?.({ remaining: rl.remaining, resetAt: Date.parse(rl.resetAt), cost: rl.cost });
   return parsed.data;
