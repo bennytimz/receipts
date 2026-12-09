@@ -64,8 +64,13 @@ Each entry: what was decided, and why. Newest at the bottom of each section.
 - **Unclear events only go to the model**, one batch per sync, titles only, and only while well inside budget.
 - **Development uses a fixture provider** that replays recorded responses, or produces the plain draft plus one
   deliberately invented sentence so the cut path is always exercised.
-- **The sample's AI draft is generated once, after the deploy** (AI Gateway activates on the first production
-  deploy), stored in Blobs (`sample-draft`) and committed to `fixtures/sample-ai-receipt.json`.
+- **The sample's AI draft was meant to be generated once, after the deploy**, and stored in Blobs (`sample-draft`)
+  and `fixtures/sample-ai-receipt.json` (`scripts/sample-ai-draft.ts`). On Dec 9 the gateway refused it from the
+  build machine: `403 free_direct_disabled`, "Direct AI Gateway access is not available on the free tier". Only
+  code running on Netlify can call it. A production route for this would need a second production deploy, which
+  the budget forbids, and the price of a CLI draft deploy is not documented. So the sample ships with the plain
+  writer's draft, which passes the same verifier; the AI path is shown with real users' drafts and the
+  verifier playground. The live server picks up a Blobs `sample-draft` at any time, with no deploy.
 
 ## Costs and safety
 
