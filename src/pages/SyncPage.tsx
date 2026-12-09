@@ -10,7 +10,8 @@ import s from './Pages.module.css';
 
 interface Progress {
   phase: 'prs' | 'reviews' | 'issues' | 'commits' | 'sorting' | 'done';
-  counts: { prs: number; reviews: number; issues: number; commits: number; repos: number };
+  counts: { prs: number; reviews: number; issues: number; commits: number; repos: number; skipped?: number };
+  restricted?: number;
   message: string;
 }
 
@@ -150,7 +151,7 @@ export function SyncPage() {
           <li key={step.key} data-state={k < idx ? 'done' : k === idx ? 'active' : 'todo'}>
             <span className={s.dot} aria-hidden />
             <span>{step.label}</span>
-            <span className={s.num}>{step.count ? nf.format(c[step.count]) : k < idx ? '✓' : ''}</span>
+            <span className={s.num}>{step.count ? nf.format(c[step.count] ?? 0) : k < idx ? '✓' : ''}</span>
           </li>
         ))}
       </ol>
@@ -178,6 +179,17 @@ export function SyncPage() {
             </Link>
           </p>
         </div>
+      )}
+
+      {done && (!!c.skipped || !!progress?.restricted) && (
+        <p className={s.hint} style={{ marginTop: '1rem' }}>
+          {c.skipped
+            ? `${nf.format(c.skipped)} record${c.skipped === 1 ? '' : 's'} couldn’t be read (a deleted repository, or one Receipts can’t see), so ${c.skipped === 1 ? 'it was' : 'they were'} left out. `
+            : ''}
+          {progress?.restricted
+            ? `GitHub also counted ${nf.format(progress.restricted)} private contribution${progress.restricted === 1 ? '' : 's'} without details: install Receipts on that organization to include them.`
+            : ''}
+        </p>
       )}
 
       {done && (
