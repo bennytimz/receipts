@@ -9,7 +9,8 @@ export const config: Config = {
   size: 'small',
   // One instance keeps sync jobs, rate limits and caches coherent.
   scale: { max: 1 },
-  includedFiles: ['../../netlify/database/migrations/**'],
+  // The app shell, for the SPA fallback in server/app.ts.
+  includedFiles: ['../../dist/index.html'],
 };
 
 const app = createApp();

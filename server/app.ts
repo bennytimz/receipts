@@ -1,4 +1,5 @@
 // The Receipts API, served by Netlify Server as one long-running process.
+import path from 'node:path';
 import { Hono, type Context, type Next } from 'hono';
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 import { streamSSE } from 'hono/streaming';
@@ -833,25 +834,29 @@ export function createApp() {
 
   app.all('/api/*', (c) => c.json({ error: 'not_found' }, 404));
 
-  // Local only: `netlify dev` hands every non-static path to this server,
-  // ahead of the SPA rewrites in netlify.toml. In production the server's
-  // `path` config keeps it to /api and /auth, and the CDN serves the app.
-  if (process.env.NETLIFY_DEV === 'true') {
-    const SPA =
-      /^\/(sample(\/(receipt|today))?|app(\/(sync|receipt|today|privacy))?|connect|engineering|why)\/?$/;
-    app.get('*', async (c) => {
-      const { readFile } = await import('node:fs/promises');
-      const path = new URL(c.req.url).pathname;
-      const html = await readFile(new URL('../dist/index.html', import.meta.url), 'utf8').catch(() => null);
-      if (html === null) return c.text('Run npm run build first.', 503);
-      c.header(
-        'Content-Security-Policy',
-        "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://avatars.githubusercontent.com; font-src 'self'; connect-src 'self'; frame-ancestors 'none'",
-      );
-      c.header('Cache-Control', 'no-cache');
-      return c.html(html, SPA.test(path) ? 200 : 404);
-    });
-  }
+  // The app shell, for SPA paths that reach the server. `netlify dev` sends
+  // every non-static path here, ahead of the rewrites in netlify.toml. In
+  // production the server's `path` config should keep it to /api and /auth,
+  // with the CDN serving the app; this is the fallback if it ever doesn't.
+  const SPA =
+    /^\/(sample(\/(receipt|today))?|app(\/(sync|receipt|today|privacy))?|connect|engineering|why)\/?$/;
+  let shell: string | null = null;
+  app.get('*', async (c) => {
+    const { readFile } = await import('node:fs/promises');
+    const pathname = new URL(c.req.url).pathname;
+    shell ??= await Promise.any(
+      [new URL('../dist/index.html', import.meta.url), path.resolve('dist/index.html')].map((f) =>
+        readFile(f, 'utf8'),
+      ),
+    ).catch(() => null);
+    if (shell === null) return c.text('Not found', 404);
+    c.header(
+      'Content-Security-Policy',
+      "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://avatars.githubusercontent.com; font-src 'self'; connect-src 'self'; frame-ancestors 'none'",
+    );
+    c.header('Cache-Control', 'no-cache');
+    return c.html(shell, SPA.test(pathname) ? 200 : 404);
+  });
 
   app.onError((err, c) => {
     log('error', { path: new URL(c.req.url).pathname, message: err.message.slice(0, 120) });
