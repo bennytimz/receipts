@@ -37,7 +37,7 @@ export const DEFAULT_CAPS: CapConfig = {
   aiEnabled: true,
   userDraftsPerDay: 1,
   userDraftsPerYear: 3,
-  globalDailyCredits: 0.8,
+  globalDailyCredits: 1.2,
   globalTotalCredits: 2,
 };
 

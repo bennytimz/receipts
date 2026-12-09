@@ -376,7 +376,7 @@ export function Engineering() {
           </tr>
           <tr>
             <td>Global AI budget (from the usage ledger)</td>
-            <td>0.8 a day, 2 total</td>
+            <td>1.2 a day, 2 total</td>
           </tr>
           <tr>
             <td>Database compute, metered from the outside</td>

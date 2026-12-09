@@ -114,20 +114,20 @@ function dbCap(): number {
   return Number.isFinite(v) && v > 0 ? v : 4.5;
 }
 
+const RESTING = {
+  error: 'resting',
+  message:
+    'Receipts has used its database budget for now, so signed-in years are resting. The sample year still works.',
+};
+
 async function withDb(c: Context<Env>): Promise<Db | Response> {
+  if ((await runtimeConfig()).dbEnabled === false) return c.json(RESTING, 503);
   const db = await getDb();
   c.set('usedDb', true);
   const l = await loadLedger(db);
   const spent = l.db + dbCredits(meter.minutes - sessionMinutesAtLoad);
   if (spent >= dbCap()) {
-    return c.json(
-      {
-        error: 'resting',
-        message:
-          'Receipts has used its database budget for now, so signed-in years are resting. The sample year still works.',
-      },
-      503,
-    );
+    return c.json(RESTING, 503);
   }
   return db;
 }

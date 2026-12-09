@@ -6,14 +6,23 @@
 // written after the first production deploy, when AI Gateway switches on).
 import { z } from 'zod';
 
-const Config = z.object({ aiEnabled: z.boolean().optional(), notice: z.string().max(200).optional() });
+const Config = z.object({
+  aiEnabled: z.boolean().optional(),
+  /** false puts signed-in years to rest without waking the database. */
+  dbEnabled: z.boolean().optional(),
+  notice: z.string().max(200).optional(),
+});
 export type RuntimeConfig = z.infer<typeof Config>;
 
 let cached: { value: RuntimeConfig; at: number } | null = null;
 let sampleCached: { value: unknown; at: number } | null = null;
 
+// On Netlify (Functions set NETLIFY_BLOBS_CONTEXT; Netlify Server may not, so
+// the database URL counts as proof too). Never locally or in tests.
 const blobsAvailable = () =>
-  process.env.NETLIFY_DEV !== 'true' && !process.env.VITEST && !!process.env.NETLIFY_BLOBS_CONTEXT;
+  process.env.NETLIFY_DEV !== 'true' &&
+  !process.env.VITEST &&
+  !!(process.env.NETLIFY_BLOBS_CONTEXT || process.env.NETLIFY_DB_URL);
 
 async function store() {
   const { getStore } = await import('@netlify/blobs');
