@@ -140,3 +140,10 @@ Each entry: what was decided, and why. Newest at the bottom of each section.
 - **Classification.** A conventional-commit prefix (`feat:`, `fix:`, `docs:`, `chore:`…) is the author's own label, so it wins over words in the title ("retry" no longer makes a feature a fix).
 - **Tests.** `tests/fixtures/github-real.json` is one live account's responses with names, titles, ids, URLs, logins and labels replaced (`scripts/capture-github.ts`); hand-built cases cover ghosts, deleted repos, nulled nodes and empty windows.
 - **Verified locally against real GitHub with the App's user token** (no Netlify credits): full sync, Year page, plain-writer receipt (15/15 lines kept), copy and Markdown export, delete everything (every table empty).
+
+## AI drafting switched off in production (9 Dec)
+
+- **Cause.** The live gateway call answered 400 because the request sends `temperature: 0.4`, which Claude Haiku 5.5 rejects (it accepts only the default). The model id itself is on Netlify's allowed list. It never showed locally: local runs use fixture answers, and the free plan refuses gateway calls from outside Netlify.
+- **Decision.** No further deploys and no credit purchase. The Blobs kill switch (`receipts/config` = `{"aiEnabled":false}`) is on, so every receipt comes from the plain writer, checked by the same verifier. Undo with `netlify blobs:delete receipts config` after a deploy that fixes the request.
+- **The fix, not deployed:** drop `temperature`, send `thinking: {type: "disabled"}` (so thinking can't eat the 2,500-token limit), show plain-writer notes in a neutral tone, and log the gateway's status and error type.
+- **What visitors see:** the sample year is untouched. Signed in, a fresh draft prints a fully verified plain receipt with an amber "writing elf is resting" note.
