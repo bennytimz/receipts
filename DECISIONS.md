@@ -131,3 +131,12 @@ Each entry: what was decided, and why. Newest at the bottom of each section.
 - [ ] `netlify.toml` build command and publish dir are right; Netlify Server entry is `netlify/server/index.ts`.
 - [ ] Nothing in `dist/` or the server bundle contains a secret (`grep` for the local key values).
 - [ ] After the deploy: `/`, `/sample`, `/api/health` return 200 logged out; site visitor access is public.
+
+## Smoke-test fix (9 Dec): real GitHub data
+
+- **What failed.** The production sync stopped in the reviews phase with `bad_response`. GitHub answers with _partial_ data when a token can't see some nodes (a private repo, a deleted one): the node is `null` and an error names its path. We treated any error, and any null, as fatal. Separately, the commits query declared `$after` without using it, which GitHub rejects outright, so the sync would have stopped again at commits.
+- **Now.** Errors whose paths sit inside a list (a node) keep the rest of the page; query-level errors still fail loudly. Every field GitHub documents as nullable is optional, and nodes that can't be used are skipped and counted (`skipped`), shown after the sync. Logs carry error types, Zod codes and index-free paths only, never names or titles.
+- **Commits** are read in four Monday-aligned windows of ≤98 days, because GitHub caps one repository's commit days at 100 per page and has no cursor there. Incremental syncs start on a Monday, so a week's count is never overwritten by part of a week.
+- **Classification.** A conventional-commit prefix (`feat:`, `fix:`, `docs:`, `chore:`…) is the author's own label, so it wins over words in the title ("retry" no longer makes a feature a fix).
+- **Tests.** `tests/fixtures/github-real.json` is one live account's responses with names, titles, ids, URLs, logins and labels replaced (`scripts/capture-github.ts`); hand-built cases cover ghosts, deleted repos, nulled nodes and empty windows.
+- **Verified locally against real GitHub with the App's user token** (no Netlify credits): full sync, Year page, plain-writer receipt (15/15 lines kept), copy and Markdown export, delete everything (every table empty).
