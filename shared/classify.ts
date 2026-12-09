@@ -2,11 +2,16 @@
 // right most of the time; only low-confidence events are offered to the AI.
 import type { Classification, ClassifiedEvent, YearEvent } from './domain.ts';
 
-const FIX = /\b(fix(e[sd])?|bug|hotfix|flak(y|e)|incident|revert|crash|regression|patch|leak|timeout|outage|broken|error|retry|race|deadlock|oom|rollback|sev\d?|postmortem|stabili[sz]e|harden)\b/i;
-const HELP = /\b(docs?|documentation|readme|guide|onboarding|mentor(ing)?|runbook|faq|typo|tutorial|walkthrough|playbook|template|example|contributing|handbook|pairing)\b/i;
-const LEARN = /\b(spike|prototype|explore|exploration|poc|proof of concept|experiment|learn(ing)?|try(ing)? out|first .* in|hello world|rfc)\b/i;
-const BUILD = /\b(feat(ure)?|add(s|ed)?|launch(es|ed)?|implement(s|ed)?|introduce[sd]?|support|new|build|ship(s|ped)?|create[sd]?|enable[sd]?|release|v\d|api|endpoint|dashboard|page|flow)\b/i;
-const MAINTAIN = /\b(refactor|cleanup|clean up|perf(ormance)?|speed up|faster|optimi[sz]e|upgrade|bump|migrate|deprecate|remove|lint|ci)\b/i;
+const FIX =
+  /\b(fix(e[sd])?|bug|hotfix|flak(y|e)|incident|revert|crash|regression|patch|leak|timeout|outage|broken|error|retry|race|deadlock|oom|rollback|sev\d?|postmortem|stabili[sz]e|harden)\b/i;
+const HELP =
+  /\b(docs?|documentation|readme|guide|onboarding|mentor(ing)?|runbook|faq|typo|tutorial|walkthrough|playbook|template|example|contributing|handbook|pairing)\b/i;
+const LEARN =
+  /\b(spike|prototype|explore|exploration|poc|proof of concept|experiment|learn(ing)?|try(ing)? out|first .* in|hello world|rfc)\b/i;
+const BUILD =
+  /\b(feat(ure)?|add(s|ed)?|launch(es|ed)?|implement(s|ed)?|introduce[sd]?|support|new|build|ship(s|ped)?|create[sd]?|enable[sd]?|release|v\d|api|endpoint|dashboard|page|flow)\b/i;
+const MAINTAIN =
+  /\b(refactor|cleanup|clean up|perf(ormance)?|speed up|faster|optimi[sz]e|upgrade|bump|migrate|deprecate|remove|lint|ci)\b/i;
 const BUG_LABEL = /bug|incident|regression|defect|sev/i;
 const DOC_LABEL = /doc|good first issue|help wanted|question/i;
 
@@ -27,7 +32,8 @@ export function buildContext(events: YearEvent[], knownLanguages: Iterable<strin
   const firstSeen: LanguageFirstSeen = new Map();
   const sorted = [...events].sort((a, b) => a.occurredAt.localeCompare(b.occurredAt));
   for (const e of sorted) {
-    if (e.language && WRITES_CODE.has(e.kind) && !firstSeen.has(e.language)) firstSeen.set(e.language, e.occurredAt);
+    if (e.language && WRITES_CODE.has(e.kind) && !firstSeen.has(e.language))
+      firstSeen.set(e.language, e.occurredAt);
   }
   return { knownLanguages: new Set(knownLanguages), firstSeen };
 }
@@ -65,14 +71,21 @@ export function classify(e: YearEvent, ctx: ClassifyContext): Classification {
       if (LEARN.test(text)) return rule('learned', 0.7, 'Your note mentions learning');
       return rule('built', 0.5, 'A note in your own words');
     case 'commit_batch':
-      if (isFirstInNewLanguage(e, ctx)) return rule('learned', 0.75, `Your first ${e.language} work this year`);
-      if (isEarlyInNewLanguage(e, ctx)) return rule('learned', 0.65, `Your early months writing ${e.language}`);
+      if (isFirstInNewLanguage(e, ctx))
+        return rule('learned', 0.75, `Your first ${e.language} work this year`);
+      if (isEarlyInNewLanguage(e, ctx))
+        return rule('learned', 0.65, `Your early months writing ${e.language}`);
       return rule('built', 0.55, 'Commits pushed to a repository');
     case 'issue_opened':
     case 'issue_closed':
       if (BUG_LABEL.test(labels) || FIX.test(e.title))
-        return rule('fixed', 0.85, e.kind === 'issue_closed' ? 'A bug report you closed' : 'A bug you reported');
-      if (DOC_LABEL.test(labels) || HELP.test(e.title)) return rule('helped', 0.7, 'An issue about docs or helping others');
+        return rule(
+          'fixed',
+          0.85,
+          e.kind === 'issue_closed' ? 'A bug report you closed' : 'A bug you reported',
+        );
+      if (DOC_LABEL.test(labels) || HELP.test(e.title))
+        return rule('helped', 0.7, 'An issue about docs or helping others');
       if (LEARN.test(e.title)) return rule('learned', 0.6, 'An issue about exploring something new');
       return rule('built', 0.45, 'An issue proposing work');
     case 'pr_authored':
@@ -82,7 +95,8 @@ export function classify(e: YearEvent, ctx: ClassifyContext): Classification {
       if (FIX.test(text)) return rule('fixed', 0.85, 'The title describes a fix');
       if (HELP.test(text)) return rule('helped', 0.8, 'Docs or guidance that help others');
       if (LEARN.test(text)) return rule('learned', 0.75, 'An exploration or prototype');
-      if (isFirstInNewLanguage(e, ctx)) return rule('learned', 0.7, `Your first ${e.language} work this year`);
+      if (isFirstInNewLanguage(e, ctx))
+        return rule('learned', 0.7, `Your first ${e.language} work this year`);
       if (BUILD.test(text)) return rule('built', 0.8, 'The title describes something new');
       if (MAINTAIN.test(text)) return rule('fixed', 0.6, 'Maintenance that keeps things running');
       return rule('built', 0.4, 'A pull request you wrote');

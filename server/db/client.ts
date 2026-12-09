@@ -21,14 +21,26 @@ let current: { db: Db; close: () => Promise<void>; kind: 'netlify' | 'pglite' } 
 let opening: Promise<Db> | null = null;
 
 export function isProductionDb(): boolean {
-  return !!process.env.NETLIFY_DB_URL && process.env.NETLIFY_DEV !== 'true' && process.env.DB_DRIVER !== 'pglite';
+  return (
+    !!process.env.NETLIFY_DB_URL && process.env.NETLIFY_DEV !== 'true' && process.env.DB_DRIVER !== 'pglite'
+  );
 }
 
 /** Applies checked-in migrations to a PGlite database, in order, once each. */
-export async function applyMigrations(exec: (sql: string) => Promise<unknown>, query: (sql: string) => Promise<{ rows: unknown[] }>) {
-  await exec('CREATE TABLE IF NOT EXISTS _local_migrations (name text PRIMARY KEY, applied_at timestamptz DEFAULT now())');
-  const done = new Set(((await query('SELECT name FROM _local_migrations')).rows as { name: string }[]).map((r) => r.name));
-  const dirs = fs.readdirSync(MIGRATIONS).filter((d) => /^\d+_[a-z0-9_-]+$/.test(d)).sort();
+export async function applyMigrations(
+  exec: (sql: string) => Promise<unknown>,
+  query: (sql: string) => Promise<{ rows: unknown[] }>,
+) {
+  await exec(
+    'CREATE TABLE IF NOT EXISTS _local_migrations (name text PRIMARY KEY, applied_at timestamptz DEFAULT now())',
+  );
+  const done = new Set(
+    ((await query('SELECT name FROM _local_migrations')).rows as { name: string }[]).map((r) => r.name),
+  );
+  const dirs = fs
+    .readdirSync(MIGRATIONS)
+    .filter((d) => /^\d+_[a-z0-9_-]+$/.test(d))
+    .sort();
   for (const d of dirs) {
     if (done.has(d)) continue;
     const sql = fs.readFileSync(path.join(MIGRATIONS, d, 'migration.sql'), 'utf8');
@@ -90,7 +102,9 @@ export function getDb(): Promise<Db> {
   opening ??= (
     isProductionDb()
       ? openNetlify()
-      : openPglite(process.env.VITEST ? undefined : (process.env.PGLITE_DIR ?? path.resolve('.dev-data/pglite')))
+      : openPglite(
+          process.env.VITEST ? undefined : (process.env.PGLITE_DIR ?? path.resolve('.dev-data/pglite')),
+        )
   ).finally(() => {
     opening = null;
   });

@@ -24,5 +24,7 @@ describe('signed cookies', () => {
   });
   it('rejects junk', () => expect(unsign('nope')).toBeNull());
   it('computes the RFC 7636 PKCE challenge', () =>
-    expect(pkceChallenge('dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk')).toBe('E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM'));
+    expect(pkceChallenge('dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk')).toBe(
+      'E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM',
+    ));
 });

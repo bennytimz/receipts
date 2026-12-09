@@ -73,7 +73,12 @@ export function decideDraft(cfg: CapConfig, usage: AiUsage): CapDecision {
     return { allowed: false, reason: 'user_yearly', message: CAP_MESSAGES.user_yearly };
   if (usage.userDraftsToday >= cfg.userDraftsPerDay)
     return { allowed: false, reason: 'user_daily', message: CAP_MESSAGES.user_daily };
-  const plain = (reason: CapReason): CapDecision => ({ allowed: true, writer: 'plain', reason, message: CAP_MESSAGES[reason] });
+  const plain = (reason: CapReason): CapDecision => ({
+    allowed: true,
+    writer: 'plain',
+    reason,
+    message: CAP_MESSAGES[reason],
+  });
   if (!cfg.aiEnabled) return plain('disabled');
   if (usage.globalCreditsTotal + DRAFT_WORST_CREDITS > cfg.globalTotalCredits) return plain('global_total');
   if (usage.globalCreditsToday + DRAFT_WORST_CREDITS > cfg.globalDailyCredits) return plain('global_daily');
@@ -81,7 +86,10 @@ export function decideDraft(cfg: CapConfig, usage: AiUsage): CapDecision {
 }
 
 /** AI classification is a nicety: allowed only while well inside the budget. */
-export function mayClassify(cfg: CapConfig, usage: Pick<AiUsage, 'globalCreditsToday' | 'globalCreditsTotal'>): boolean {
+export function mayClassify(
+  cfg: CapConfig,
+  usage: Pick<AiUsage, 'globalCreditsToday' | 'globalCreditsTotal'>,
+): boolean {
   return (
     cfg.aiEnabled &&
     usage.globalCreditsTotal + CLASSIFY_WORST_CREDITS + DRAFT_WORST_CREDITS <= cfg.globalTotalCredits &&
@@ -116,7 +124,10 @@ export class DbMeter {
   private unflushedMs = 0;
   wakes = 0;
 
-  constructor(private readonly idleMs = PRICING.dbIdleMinutes * 60_000) {}
+  private readonly idleMs: number;
+  constructor(idleMs = PRICING.dbIdleMinutes * 60_000) {
+    this.idleMs = idleMs;
+  }
 
   record(start: number, end: number): void {
     const until = end + this.idleMs;

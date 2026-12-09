@@ -4,7 +4,13 @@
 // sentences cut, earns one corrective retry; after that the plain writer
 // takes over.
 import { aiCredits } from '../../shared/caps.ts';
-import { DraftSchema, type Draft, type EvidencePack, type VerificationReport, type VerifiedDraft } from '../../shared/domain.ts';
+import { DraftSchema } from '../../shared/schema.ts';
+import {
+  type Draft,
+  type EvidencePack,
+  type VerificationReport,
+  type VerifiedDraft,
+} from '../../shared/domain.ts';
 import { failureRate, verifyDraft, type VerifyOptions } from '../../shared/verify.ts';
 import { plainDraft } from '../../shared/writer.ts';
 import type { AiProvider, CompletionRequest } from './provider.ts';
@@ -27,14 +33,28 @@ where S = {"text": string, "evidence_ids": string[], "claims": [{"type": "count"
 
 /** The evidence pack in a compact, token-cheap form. */
 export function packForPrompt(pack: EvidencePack): string {
-  const facts = pack.facts.filter((f) => f.value > 0).map((f) => {
-    const about = [...(f.people ?? []).slice(0, 12).map((p) => `@${p}`), ...(f.repos ?? []), f.date ?? ''].filter(Boolean).join(' ');
-    return `${f.id} = ${f.value} (${f.label}${about ? `; ${about}` : ''})`;
-  });
+  const facts = pack.facts
+    .filter((f) => f.value > 0)
+    .map((f) => {
+      const about = [...(f.people ?? []).slice(0, 12).map((p) => `@${p}`), ...(f.repos ?? []), f.date ?? '']
+        .filter(Boolean)
+        .join(' ');
+      return `${f.id} = ${f.value} (${f.label}${about ? `; ${about}` : ''})`;
+    });
   const items = pack.items.map((i) =>
-    [i.id, i.bucket, i.date, i.repo ?? '-', i.title, i.people.length ? i.people.map((p) => `@${p}`).join(' ') : '-', i.count ?? '-'].join(' | '),
+    [
+      i.id,
+      i.bucket,
+      i.date,
+      i.repo ?? '-',
+      i.title,
+      i.people.length ? i.people.map((p) => `@${p}`).join(' ') : '-',
+      i.count ?? '-',
+    ].join(' | '),
   );
-  const langs = pack.highlights.newLanguages.map((l) => `${l.language} (first used ${l.firstDate}${l.repo ? ` in ${l.repo}` : ''})`);
+  const langs = pack.highlights.newLanguages.map(
+    (l) => `${l.language} (first used ${l.firstDate}${l.repo ? ` in ${l.repo}` : ''})`,
+  );
   return [
     `Year: ${pack.year}. Engineer: @${pack.login}.`,
     'FACTS (id = value):',
@@ -69,13 +89,32 @@ export interface DraftResult {
 
 export function plainResult(pack: EvidencePack, opts: VerifyOptions = {}, fallback?: string): DraftResult {
   const { draft, report } = verifyDraft(plainDraft(pack), pack, opts);
-  return { draft, report, writer: 'plain', model: null, inputTokens: 0, outputTokens: 0, credits: 0, attempts: 0, ...(fallback ? { fallback } : {}) };
+  return {
+    draft,
+    report,
+    writer: 'plain',
+    model: null,
+    inputTokens: 0,
+    outputTokens: 0,
+    credits: 0,
+    attempts: 0,
+    ...(fallback ? { fallback } : {}),
+  };
 }
 
-export async function draftWithAi(pack: EvidencePack, provider: AiProvider, opts: VerifyOptions = {}): Promise<DraftResult> {
+export async function draftWithAi(
+  pack: EvidencePack,
+  provider: AiProvider,
+  opts: VerifyOptions = {},
+): Promise<DraftResult> {
   const req: CompletionRequest = {
     system: SYSTEM_PROMPT,
-    messages: [{ role: 'user', content: `Write my ${pack.year} year-end review from this evidence.\n\n${packForPrompt(pack)}` }],
+    messages: [
+      {
+        role: 'user',
+        content: `Write my ${pack.year} year-end review from this evidence.\n\n${packForPrompt(pack)}`,
+      },
+    ],
     maxTokens: 2_500,
     pack,
   };
@@ -89,7 +128,13 @@ export async function draftWithAi(pack: EvidencePack, provider: AiProvider, opts
     try {
       out = await provider.complete(req);
     } catch (err) {
-      return { ...plainResult(pack, opts, `The AI writer was unavailable (${(err as Error).message}).`), inputTokens, outputTokens, credits: aiCredits(inputTokens, outputTokens), attempts: attempt };
+      return {
+        ...plainResult(pack, opts, `The AI writer was unavailable (${(err as Error).message}).`),
+        inputTokens,
+        outputTokens,
+        credits: aiCredits(inputTokens, outputTokens),
+        attempts: attempt,
+      };
     }
     inputTokens += out.inputTokens;
     outputTokens += out.outputTokens;
@@ -99,7 +144,11 @@ export async function draftWithAi(pack: EvidencePack, provider: AiProvider, opts
     try {
       const r = DraftSchema.safeParse(extractJson(out.text));
       if (r.success) parsed = r.data;
-      else problem = `Your JSON did not match the schema: ${r.error.issues.slice(0, 3).map((i) => `${i.path.join('.')}: ${i.message}`).join('; ')}`;
+      else
+        problem = `Your JSON did not match the schema: ${r.error.issues
+          .slice(0, 3)
+          .map((i) => `${i.path.join('.')}: ${i.message}`)
+          .join('; ')}`;
     } catch {
       problem = 'Your reply was not valid JSON.';
     }
@@ -107,17 +156,40 @@ export async function draftWithAi(pack: EvidencePack, provider: AiProvider, opts
       const verified = verifyDraft(parsed, pack, opts);
       last = verified;
       if (failureRate(verified.report) <= 0.3) {
-        return { ...verified, writer: 'ai', model, inputTokens, outputTokens, credits: aiCredits(inputTokens, outputTokens), attempts: attempt };
+        return {
+          ...verified,
+          writer: 'ai',
+          model,
+          inputTokens,
+          outputTokens,
+          credits: aiCredits(inputTokens, outputTokens),
+          attempts: attempt,
+        };
       }
       problem = `These sentences failed verification and were cut:\n${verified.report.removed
         .slice(0, 8)
         .map((r) => `- "${r.text}": ${r.reasons.join('; ')}`)
         .join('\n')}\nRewrite the whole review. Only state what the cited evidence supports.`;
     }
-    req.messages = [...req.messages.slice(0, 1), { role: 'assistant', content: out.text.slice(0, 6_000) }, { role: 'user', content: problem }];
+    req.messages = [
+      ...req.messages.slice(0, 1),
+      { role: 'assistant', content: out.text.slice(0, 6_000) },
+      { role: 'user', content: problem },
+    ];
   }
   const credits = aiCredits(inputTokens, outputTokens);
   // Two failed attempts: the plain writer is always right.
   void last;
-  return { ...plainResult(pack, opts, 'The AI draft did not pass verification twice, so the plain writer stepped in.'), inputTokens, outputTokens, credits, model, attempts: 2 };
+  return {
+    ...plainResult(
+      pack,
+      opts,
+      'The AI draft did not pass verification twice, so the plain writer stepped in.',
+    ),
+    inputTokens,
+    outputTokens,
+    credits,
+    model,
+    attempts: 2,
+  };
 }

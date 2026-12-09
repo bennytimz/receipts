@@ -28,7 +28,12 @@ function conn(nodes: unknown[], after: string | null) {
 }
 
 /** One GraphQL `data` object for a phase and cursor. */
-export function fixturePage(events: YearEvent[], phase: Phase, after: string | null, restricted = 0): unknown {
+export function fixturePage(
+  events: YearEvent[],
+  phase: Phase,
+  after: string | null,
+  restricted = 0,
+): unknown {
   switch (phase) {
     case 'prs':
       return wrapCollection(
@@ -70,7 +75,12 @@ export function fixturePage(events: YearEvent[], phase: Phase, after: string | n
                   url: e.url ?? `https://github.com/${e.repo}/pull/${e.meta.number ?? 1}#review`,
                   state: e.meta.state ?? 'APPROVED',
                 },
-                pullRequest: { number: e.meta.number ?? 1, title: e.title, author: e.meta.author ? { login: e.meta.author } : null, repository: repo(e) },
+                pullRequest: {
+                  number: e.meta.number ?? 1,
+                  title: e.title,
+                  author: e.meta.author ? { login: e.meta.author } : null,
+                  repository: repo(e),
+                },
               })),
             after,
           ),
@@ -103,12 +113,15 @@ export function fixturePage(events: YearEvent[], phase: Phase, after: string | n
       );
     case 'commits': {
       const byRepo = new Map<string, YearEvent[]>();
-      for (const e of events.filter((x) => x.kind === 'commit_batch')) byRepo.set(e.repo ?? '', [...(byRepo.get(e.repo ?? '') ?? []), e]);
+      for (const e of events.filter((x) => x.kind === 'commit_batch'))
+        byRepo.set(e.repo ?? '', [...(byRepo.get(e.repo ?? '') ?? []), e]);
       return wrapCollection(
         {
           commitContributionsByRepository: [...byRepo.values()].map((es) => ({
             repository: repo(es[0] as YearEvent),
-            contributions: { nodes: es.map((e) => ({ occurredAt: e.occurredAt, commitCount: e.meta.commits ?? 1 })) },
+            contributions: {
+              nodes: es.map((e) => ({ occurredAt: e.occurredAt, commitCount: e.meta.commits ?? 1 })),
+            },
           })),
         },
         restricted,

@@ -19,7 +19,10 @@ const Repo = z.object({
   primaryLanguage: z.object({ name: z.string() }).nullable(),
 });
 const PageInfo = z.object({ hasNextPage: z.boolean(), endCursor: z.string().nullable() });
-const Labels = z.object({ nodes: z.array(z.object({ name: z.string() }).nullable()) }).nullable().optional();
+const Labels = z
+  .object({ nodes: z.array(z.object({ name: z.string() }).nullable()) })
+  .nullable()
+  .optional();
 
 const REPO = 'repository { nameWithOwner isPrivate primaryLanguage { name } }';
 const RATE = 'rateLimit { cost remaining resetAt }';
@@ -47,7 +50,8 @@ const collection = <T extends z.ZodTypeAny>(inner: T) =>
       .nullable(),
   });
 
-const Conn = <T extends z.ZodTypeAny>(node: T) => z.object({ pageInfo: PageInfo, nodes: z.array(node.nullable()) });
+const Conn = <T extends z.ZodTypeAny>(node: T) =>
+  z.object({ pageInfo: PageInfo, nodes: z.array(node.nullable()) });
 
 export const SCHEMAS = {
   prs: collection(
@@ -112,7 +116,9 @@ export const SCHEMAS = {
       commitContributionsByRepository: z.array(
         z.object({
           repository: Repo,
-          contributions: z.object({ nodes: z.array(z.object({ occurredAt: z.string(), commitCount: z.number() }).nullable()) }),
+          contributions: z.object({
+            nodes: z.array(z.object({ occurredAt: z.string(), commitCount: z.number() }).nullable()),
+          }),
         }),
       ),
     }),
@@ -169,7 +175,13 @@ export function mapPage(phase: Phase, data: unknown): Page {
               title: pr.title,
               url: pr.url,
               occurredAt: n.occurredAt,
-              meta: { number: pr.number, additions: pr.additions, deletions: pr.deletions, labels: labelNames(pr.labels), state: pr.state },
+              meta: {
+                number: pr.number,
+                additions: pr.additions,
+                deletions: pr.deletions,
+                labels: labelNames(pr.labels),
+                state: pr.state,
+              },
             } satisfies YearEvent,
           ];
         }),
@@ -193,7 +205,11 @@ export function mapPage(phase: Phase, data: unknown): Page {
                   title: n.pullRequest.title,
                   url: n.pullRequestReview.url,
                   occurredAt: n.occurredAt,
-                  meta: { number: n.pullRequest.number, author: n.pullRequest.author?.login, state: n.pullRequestReview.state },
+                  meta: {
+                    number: n.pullRequest.number,
+                    author: n.pullRequest.author?.login,
+                    state: n.pullRequestReview.state,
+                  },
                 },
               ]
             : [],
@@ -255,10 +271,22 @@ export function mapPage(phase: Phase, data: unknown): Page {
   }
 }
 
-export function githubSource(token: string, login: string, from: Date, to: Date, onRate?: (r: RateInfo) => void): ContributionSource {
+export function githubSource(
+  token: string,
+  login: string,
+  from: Date,
+  to: Date,
+  onRate?: (r: RateInfo) => void,
+): ContributionSource {
   return {
     async page(phase, after) {
-      const data = await graphql(token, QUERIES[phase], { login, from: from.toISOString(), to: to.toISOString(), after }, z.unknown(), onRate);
+      const data = await graphql(
+        token,
+        QUERIES[phase],
+        { login, from: from.toISOString(), to: to.toISOString(), after },
+        z.unknown(),
+        onRate,
+      );
       return mapPage(phase, data);
     },
   };
@@ -273,13 +301,20 @@ export interface Progress {
   message: string;
 }
 
-const COUNT_KEY: Record<Phase, keyof SyncCounts> = { prs: 'prs', reviews: 'reviews', issues: 'issues', commits: 'commits' };
+const COUNT_KEY: Record<Phase, keyof SyncCounts> = {
+  prs: 'prs',
+  reviews: 'reviews',
+  issues: 'issues',
+  commits: 'commits',
+};
 
 function message(p: SyncCursor['phase'] | 'sorting', c: SyncCounts): string {
   const parts = [`${c.prs} pull request${c.prs === 1 ? '' : 's'}`];
   if (p !== 'prs') parts.push(`${c.reviews} review${c.reviews === 1 ? '' : 's'}`);
-  if (p === 'issues' || p === 'commits' || p === 'sorting' || p === 'done') parts.push(`${c.issues} issue${c.issues === 1 ? '' : 's'}`);
-  if (p === 'commits' || p === 'sorting' || p === 'done') parts.push(`${c.commits} commit${c.commits === 1 ? '' : 's'}`);
+  if (p === 'issues' || p === 'commits' || p === 'sorting' || p === 'done')
+    parts.push(`${c.issues} issue${c.issues === 1 ? '' : 's'}`);
+  if (p === 'commits' || p === 'sorting' || p === 'done')
+    parts.push(`${c.commits} commit${c.commits === 1 ? '' : 's'}`);
   if (p === 'sorting') return `Sorting ${parts.join(', ')} into piles…`;
   if (p === 'done') return `All done: ${parts.join(', ')}.`;
   return `Found ${parts.join(', ')}…`;
@@ -314,7 +349,9 @@ export async function runSync(o: RunOptions): Promise<{ counts: SyncCounts; rest
     if (phase === 'commits') counts.commits += page.events.reduce((n, e) => n + (e.meta.commits ?? 0), 0);
     else counts[COUNT_KEY[phase]] += page.events.length;
     const nextPhase = PHASES[PHASES.indexOf(phase) + 1] ?? 'done';
-    cursor = page.next ? { ...cursor, phase, after: page.next } : { ...cursor, phase: nextPhase, after: null };
+    cursor = page.next
+      ? { ...cursor, phase, after: page.next }
+      : { ...cursor, phase: nextPhase, after: null };
     await store.updateRun(o.db, o.runId, cursor, counts);
     o.onProgress?.({ phase: cursor.phase, counts, restricted, message: message(phase, counts) });
   }
@@ -335,7 +372,11 @@ export function inferKnownLanguages(events: YearEvent[]): string[] {
   const code = events.filter((e) => e.language && WRITES_CODE.has(e.kind));
   if (!code.length) return [];
   const start = Math.min(...code.map((e) => Date.parse(e.occurredAt)));
-  return [...new Set(code.filter((e) => Date.parse(e.occurredAt) - start < 45 * 86_400_000).map((e) => e.language as string))];
+  return [
+    ...new Set(
+      code.filter((e) => Date.parse(e.occurredAt) - start < 45 * 86_400_000).map((e) => e.language as string),
+    ),
+  ];
 }
 
 /** Sorts every event into a bucket with the rules. AI decisions are kept. */

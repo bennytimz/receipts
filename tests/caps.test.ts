@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_CAPS, DRAFT_WORST_CREDITS, DbMeter, aiCredits, dbCredits, decideDraft, mayClassify, parseCaps } from '../shared/caps.ts';
+import {
+  DEFAULT_CAPS,
+  DRAFT_WORST_CREDITS,
+  DbMeter,
+  aiCredits,
+  dbCredits,
+  decideDraft,
+  mayClassify,
+  parseCaps,
+} from '../shared/caps.ts';
 
 const fresh = { userDraftsToday: 0, userDraftsThisYear: 0, globalCreditsToday: 0, globalCreditsTotal: 0 };
 
@@ -8,31 +17,49 @@ describe('caps', () => {
     expect(aiCredits(1_000_000, 0)).toBeCloseTo(18);
     expect(aiCredits(0, 1_000_000)).toBeCloseTo(90);
   });
-  it('allows an AI draft for a fresh user', () => expect(decideDraft(DEFAULT_CAPS, fresh)).toEqual({ allowed: true, writer: 'ai' }));
+  it('allows an AI draft for a fresh user', () =>
+    expect(decideDraft(DEFAULT_CAPS, fresh)).toEqual({ allowed: true, writer: 'ai' }));
   it('stops a second draft on the same day', () => {
     const d = decideDraft(DEFAULT_CAPS, { ...fresh, userDraftsToday: 1, userDraftsThisYear: 1 });
     expect(d).toMatchObject({ allowed: false, reason: 'user_daily' });
   });
   it('stops a fourth draft in a year', () => {
-    expect(decideDraft(DEFAULT_CAPS, { ...fresh, userDraftsThisYear: 3 })).toMatchObject({ allowed: false, reason: 'user_yearly' });
+    expect(decideDraft(DEFAULT_CAPS, { ...fresh, userDraftsThisYear: 3 })).toMatchObject({
+      allowed: false,
+      reason: 'user_yearly',
+    });
   });
   it('falls back to the plain writer when the global day is spent', () => {
     const d = decideDraft(DEFAULT_CAPS, { ...fresh, globalCreditsToday: DEFAULT_CAPS.globalDailyCredits });
     expect(d).toMatchObject({ allowed: true, writer: 'plain', reason: 'global_daily' });
   });
   it('falls back when the total budget would be exceeded', () => {
-    const d = decideDraft(DEFAULT_CAPS, { ...fresh, globalCreditsTotal: DEFAULT_CAPS.globalTotalCredits - DRAFT_WORST_CREDITS / 2 });
+    const d = decideDraft(DEFAULT_CAPS, {
+      ...fresh,
+      globalCreditsTotal: DEFAULT_CAPS.globalTotalCredits - DRAFT_WORST_CREDITS / 2,
+    });
     expect(d).toMatchObject({ writer: 'plain', reason: 'global_total' });
   });
   it('honours the kill switch', () => {
-    expect(decideDraft(parseCaps({ AI_ENABLED: 'false' }), fresh)).toMatchObject({ writer: 'plain', reason: 'disabled' });
+    expect(decideDraft(parseCaps({ AI_ENABLED: 'false' }), fresh)).toMatchObject({
+      writer: 'plain',
+      reason: 'disabled',
+    });
   });
   it('reads caps from the environment with safe defaults', () => {
-    expect(parseCaps({ CAP_AI_CREDITS_TOTAL: '1.5', CAP_USER_DRAFTS_PER_DAY: 'oops' })).toMatchObject({ globalTotalCredits: 1.5, userDraftsPerDay: 1 });
+    expect(parseCaps({ CAP_AI_CREDITS_TOTAL: '1.5', CAP_USER_DRAFTS_PER_DAY: 'oops' })).toMatchObject({
+      globalTotalCredits: 1.5,
+      userDraftsPerDay: 1,
+    });
   });
   it('allows classification only well inside the budget', () => {
     expect(mayClassify(DEFAULT_CAPS, { globalCreditsToday: 0, globalCreditsTotal: 0 })).toBe(true);
-    expect(mayClassify(DEFAULT_CAPS, { globalCreditsToday: 0, globalCreditsTotal: DEFAULT_CAPS.globalTotalCredits })).toBe(false);
+    expect(
+      mayClassify(DEFAULT_CAPS, {
+        globalCreditsToday: 0,
+        globalCreditsTotal: DEFAULT_CAPS.globalTotalCredits,
+      }),
+    ).toBe(false);
   });
 });
 

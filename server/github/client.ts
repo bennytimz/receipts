@@ -9,13 +9,14 @@ export const githubWeb = () => process.env.GITHUB_WEB_URL ?? 'https://github.com
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export class GitHubError extends Error {
-  constructor(
-    message: string,
-    readonly status: number,
-    readonly kind: 'auth' | 'rate_limited' | 'unavailable' | 'bad_response',
-    readonly retryAt?: number,
-  ) {
+  readonly status: number;
+  readonly kind: 'auth' | 'rate_limited' | 'unavailable' | 'bad_response';
+  readonly retryAt: number | undefined;
+  constructor(message: string, status: number, kind: GitHubError['kind'], retryAt?: number) {
     super(message);
+    this.status = status;
+    this.kind = kind;
+    this.retryAt = retryAt;
   }
 }
 
@@ -47,7 +48,8 @@ export async function ghFetch(
     try {
       res = await fetch(url, { ...init, headers, signal: AbortSignal.timeout(20_000) });
     } catch (err) {
-      if (attempt + 1 >= attempts) throw new GitHubError(`GitHub is unreachable (${(err as Error).name})`, 0, 'unavailable');
+      if (attempt + 1 >= attempts)
+        throw new GitHubError(`GitHub is unreachable (${(err as Error).name})`, 0, 'unavailable');
       await wait(backoff(attempt));
       continue;
     }
@@ -61,10 +63,15 @@ export async function ghFetch(
     if (res.ok) return res;
 
     const retryAfter = Number(res.headers.get('retry-after'));
-    const limited = res.status === 429 || (res.status === 403 && (remaining === '0' || !!res.headers.get('retry-after')));
+    const limited =
+      res.status === 429 || (res.status === 403 && (remaining === '0' || !!res.headers.get('retry-after')));
     if (res.status === 401) throw new GitHubError('GitHub token was rejected', 401, 'auth');
     if (limited) {
-      const until = retryAfter ? Date.now() + retryAfter * 1000 : reset ? Number(reset) * 1000 : Date.now() + backoff(attempt);
+      const until = retryAfter
+        ? Date.now() + retryAfter * 1000
+        : reset
+          ? Number(reset) * 1000
+          : Date.now() + backoff(attempt);
       // Short waits are absorbed here; long ones go back to the caller, which resumes later from the cursor.
       if (until - Date.now() > 60_000 || attempt + 1 >= attempts)
         throw new GitHubError('GitHub rate limit reached', res.status, 'rate_limited', until);
@@ -75,16 +82,40 @@ export async function ghFetch(
       await wait(backoff(attempt));
       continue;
     }
-    throw new GitHubError(`GitHub answered ${res.status}`, res.status, res.status >= 500 ? 'unavailable' : 'bad_response');
+    throw new GitHubError(
+      `GitHub answered ${res.status}`,
+      res.status,
+      res.status >= 500 ? 'unavailable' : 'bad_response',
+    );
   }
 }
 
-export async function graphql<T>(token: string, query: string, variables: Record<string, unknown>, schema: z.ZodType<T>, onRate?: (r: RateInfo) => void): Promise<T> {
-  const res = await ghFetch(`${githubApi()}/graphql`, { method: 'POST', token, body: JSON.stringify({ query, variables }), headers: { 'content-type': 'application/json' } }, { onRate });
+export async function graphql<T>(
+  token: string,
+  query: string,
+  variables: Record<string, unknown>,
+  schema: z.ZodType<T>,
+  onRate?: (r: RateInfo) => void,
+): Promise<T> {
+  const res = await ghFetch(
+    `${githubApi()}/graphql`,
+    {
+      method: 'POST',
+      token,
+      body: JSON.stringify({ query, variables }),
+      headers: { 'content-type': 'application/json' },
+    },
+    { onRate },
+  );
   const body = (await res.json()) as { data?: unknown; errors?: { type?: string; message: string }[] };
   if (body.errors?.length) {
-    if (body.errors.some((e) => e.type === 'RATE_LIMITED')) throw new GitHubError('GitHub rate limit reached', 200, 'rate_limited', Date.now() + 60_000);
-    throw new GitHubError(`GitHub GraphQL error: ${body.errors.map((e) => e.type ?? 'error').join(', ')}`, 200, 'bad_response');
+    if (body.errors.some((e) => e.type === 'RATE_LIMITED'))
+      throw new GitHubError('GitHub rate limit reached', 200, 'rate_limited', Date.now() + 60_000);
+    throw new GitHubError(
+      `GitHub GraphQL error: ${body.errors.map((e) => e.type ?? 'error').join(', ')}`,
+      200,
+      'bad_response',
+    );
   }
   const parsed = schema.safeParse(body.data);
   if (!parsed.success) throw new GitHubError('GitHub sent a response we did not expect', 200, 'bad_response');
@@ -124,7 +155,11 @@ async function tokenRequest(params: Record<string, string>): Promise<GitHubToken
   const res = await ghFetch(`${githubWeb()}/login/oauth/access_token`, {
     method: 'POST',
     headers: { accept: 'application/json', 'content-type': 'application/json' },
-    body: JSON.stringify({ client_id: process.env.GITHUB_CLIENT_ID, client_secret: process.env.GITHUB_CLIENT_SECRET, ...params }),
+    body: JSON.stringify({
+      client_id: process.env.GITHUB_CLIENT_ID,
+      client_secret: process.env.GITHUB_CLIENT_SECRET,
+      ...params,
+    }),
   });
   const parsed = TokenResponse.safeParse(await res.json());
   if (!parsed.success) throw new GitHubError('GitHub did not issue a token', 400, 'auth');
@@ -134,9 +169,15 @@ async function tokenRequest(params: Record<string, string>): Promise<GitHubToken
 export const exchangeCode = (code: string, verifier: string, redirectUri: string) =>
   tokenRequest({ code, code_verifier: verifier, redirect_uri: redirectUri });
 
-export const refreshAccess = (refresh: string) => tokenRequest({ grant_type: 'refresh_token', refresh_token: refresh });
+export const refreshAccess = (refresh: string) =>
+  tokenRequest({ grant_type: 'refresh_token', refresh_token: refresh });
 
-const Viewer = z.object({ id: z.number(), login: z.string(), name: z.string().nullable().optional(), avatar_url: z.string().url().nullable().optional() });
+const Viewer = z.object({
+  id: z.number(),
+  login: z.string(),
+  name: z.string().nullable().optional(),
+  avatar_url: z.string().url().nullable().optional(),
+});
 export type Viewer = z.infer<typeof Viewer>;
 
 export async function getViewer(token: string): Promise<Viewer> {
@@ -147,7 +188,9 @@ export async function getViewer(token: string): Promise<Viewer> {
 }
 
 const Installations = z.object({
-  installations: z.array(z.object({ id: z.number(), account: z.object({ login: z.string(), type: z.string() }).nullable() })),
+  installations: z.array(
+    z.object({ id: z.number(), account: z.object({ login: z.string(), type: z.string() }).nullable() }),
+  ),
 });
 
 export async function listInstallations(token: string): Promise<{ login: string; type: string }[]> {
@@ -166,7 +209,11 @@ export async function revokeGrant(token: string): Promise<void> {
   const basic = Buffer.from(`${id}:${process.env.GITHUB_CLIENT_SECRET ?? ''}`).toString('base64');
   await ghFetch(
     `${githubApi()}/applications/${id}/grant`,
-    { method: 'DELETE', headers: { authorization: `Basic ${basic}`, 'content-type': 'application/json' }, body: JSON.stringify({ access_token: token }) },
+    {
+      method: 'DELETE',
+      headers: { authorization: `Basic ${basic}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ access_token: token }),
+    },
     { attempts: 1 },
   ).catch(() => undefined);
 }

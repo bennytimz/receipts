@@ -40,7 +40,13 @@ export function gatewayProvider(model: string = PRICING.model): AiProvider {
       const res = await fetch(`${base.replace(/\/$/, '')}/v1/messages`, {
         method: 'POST',
         headers: { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01' },
-        body: JSON.stringify({ model, max_tokens: req.maxTokens, temperature: 0.4, system: req.system, messages: req.messages }),
+        body: JSON.stringify({
+          model,
+          max_tokens: req.maxTokens,
+          temperature: 0.4,
+          system: req.system,
+          messages: req.messages,
+        }),
         signal: AbortSignal.timeout(60_000),
       });
       if (!res.ok) throw new AiError(`AI Gateway answered ${res.status}`);
@@ -62,7 +68,11 @@ export function gatewayProvider(model: string = PRICING.model): AiProvider {
 const FIXTURES = path.resolve(import.meta.dirname, '../../fixtures/ai');
 
 export const fixtureKey = (req: CompletionRequest) =>
-  crypto.createHash('sha256').update(JSON.stringify([req.system, req.messages])).digest('hex').slice(0, 16);
+  crypto
+    .createHash('sha256')
+    .update(JSON.stringify([req.system, req.messages]))
+    .digest('hex')
+    .slice(0, 16);
 
 /**
  * Replays recorded completions. When no recording matches, it plays a
@@ -88,7 +98,12 @@ export function fixtureProvider(): AiProvider {
         });
       }
       const text = JSON.stringify(draft);
-      return { text, inputTokens: Math.round(user.length / 4), outputTokens: Math.round(text.length / 4), model: 'fixture' };
+      return {
+        text,
+        inputTokens: Math.round(user.length / 4),
+        outputTokens: Math.round(text.length / 4),
+        model: 'fixture',
+      };
     },
   };
 }
@@ -101,9 +116,15 @@ export function recordingProvider(inner: AiProvider, budget = 25): AiProvider {
     async complete(req) {
       fs.mkdirSync(path.dirname(ledger), { recursive: true });
       const calls = fs.existsSync(ledger) ? (JSON.parse(fs.readFileSync(ledger, 'utf8')) as unknown[]) : [];
-      if (calls.length >= budget) throw new AiError(`Development AI budget of ${budget} real calls is used up`);
+      if (calls.length >= budget)
+        throw new AiError(`Development AI budget of ${budget} real calls is used up`);
       const out = await inner.complete(req);
-      calls.push({ at: new Date().toISOString(), model: out.model, inputTokens: out.inputTokens, outputTokens: out.outputTokens });
+      calls.push({
+        at: new Date().toISOString(),
+        model: out.model,
+        inputTokens: out.inputTokens,
+        outputTokens: out.outputTokens,
+      });
       fs.writeFileSync(ledger, JSON.stringify(calls, null, 2));
       fs.mkdirSync(FIXTURES, { recursive: true });
       fs.writeFileSync(path.join(FIXTURES, `${fixtureKey(req)}.json`), JSON.stringify(out, null, 2));
@@ -114,7 +135,9 @@ export function recordingProvider(inner: AiProvider, budget = 25): AiProvider {
 
 /** AI_MODE: gateway (production default), fixture (local default), record (real calls, saved). */
 export function providerFromEnv(env = process.env): AiProvider {
-  const mode = env.AI_MODE ?? (env.NETLIFY_DEV === 'true' || env.VITEST || !env.ANTHROPIC_BASE_URL ? 'fixture' : 'gateway');
+  const mode =
+    env.AI_MODE ??
+    (env.NETLIFY_DEV === 'true' || env.VITEST || !env.ANTHROPIC_BASE_URL ? 'fixture' : 'gateway');
   if (mode === 'gateway') return gatewayProvider();
   if (mode === 'record') return recordingProvider(gatewayProvider());
   return fixtureProvider();

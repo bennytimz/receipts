@@ -41,7 +41,16 @@ describe('AI drafter', () => {
   });
 
   it('retries when more than 30% of sentences fail, then falls back to the plain writer', async () => {
-    const bad = JSON.stringify({ opening: [{ text: 'I did 999 things.', evidence_ids: ['f-prs'], claims: [{ type: 'count', value: 999 }] }], built: [], fixed: [], helped: [], learned: [], closing: [] });
+    const bad = JSON.stringify({
+      opening: [
+        { text: 'I did 999 things.', evidence_ids: ['f-prs'], claims: [{ type: 'count', value: 999 }] },
+      ],
+      built: [],
+      fixed: [],
+      helped: [],
+      learned: [],
+      closing: [],
+    });
     const p = scripted(bad, bad);
     const r = await draftWithAi(pack, p);
     expect(p.calls).toBe(2);
@@ -51,7 +60,12 @@ describe('AI drafter', () => {
   });
 
   it('falls back when the provider is down', async () => {
-    const down: AiProvider = { name: 'gateway', complete: async () => { throw new Error('503'); } };
+    const down: AiProvider = {
+      name: 'gateway',
+      complete: async () => {
+        throw new Error('503');
+      },
+    };
     const r = await draftWithAi(pack, down);
     expect(r.writer).toBe('plain');
     expect(r.report.removed).toEqual([]);

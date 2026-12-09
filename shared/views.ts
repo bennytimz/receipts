@@ -60,13 +60,26 @@ export function toTimeline(events: ClassifiedEvent[], timeZone: string): Timelin
 
 export function buildYearView(
   events: ClassifiedEvent[],
-  o: { person: Person; year: number; timeZone: string; kept?: Set<string>; restricted?: number; lastSyncedAt?: string | null },
+  o: {
+    person: Person;
+    year: number;
+    timeZone: string;
+    kept?: Set<string>;
+    restricted?: number;
+    lastSyncedAt?: string | null;
+  },
 ): YearView {
   const timeline = toTimeline(events, o.timeZone).filter((e) => e.date.startsWith(String(o.year)));
   return {
     person: o.person,
     year: o.year,
-    pack: buildPack(events, { year: o.year, login: o.person.login, timeZone: o.timeZone, kept: o.kept ?? new Set(), perBucket: 12 }),
+    pack: buildPack(events, {
+      year: o.year,
+      login: o.person.login,
+      timeZone: o.timeZone,
+      kept: o.kept ?? new Set(),
+      perBucket: 12,
+    }),
     events: timeline,
     restricted: o.restricted ?? 0,
     lastSyncedAt: o.lastSyncedAt ?? null,

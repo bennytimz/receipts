@@ -74,7 +74,10 @@ export async function saveTokens(db: Db, userId: number, t: Tokens) {
     refreshExpiresAt: t.refreshExpiresAt,
     updatedAt: new Date(),
   };
-  await db.insert(githubTokens).values(values).onConflictDoUpdate({ target: githubTokens.userId, set: values });
+  await db
+    .insert(githubTokens)
+    .values(values)
+    .onConflictDoUpdate({ target: githubTokens.userId, set: values });
 }
 
 export async function loadTokens(db: Db, userId: number): Promise<Tokens | null> {
@@ -127,7 +130,9 @@ export async function upsertEvents(db: Db, userId: number, input: YearEvent[]): 
   const repoIds = await upsertRepos(
     db,
     userId,
-    input.filter((e) => e.repo).map((e) => ({ fullName: e.repo as string, isPrivate: e.repoPrivate, language: e.language })),
+    input
+      .filter((e) => e.repo)
+      .map((e) => ({ fullName: e.repo as string, isPrivate: e.repoPrivate, language: e.language })),
   );
   let written = 0;
   for (let i = 0; i < input.length; i += 200) {
@@ -163,7 +168,12 @@ export async function upsertEvents(db: Db, userId: number, input: YearEvent[]): 
   return written;
 }
 
-export async function listEvents(db: Db, userId: number, from?: Date, to?: Date): Promise<(ClassifiedEvent & { dbId: number })[]> {
+export async function listEvents(
+  db: Db,
+  userId: number,
+  from?: Date,
+  to?: Date,
+): Promise<(ClassifiedEvent & { dbId: number })[]> {
   const conds = [eq(events.userId, userId)];
   if (from) conds.push(gte(events.occurredAt, from));
   if (to) conds.push(lt(events.occurredAt, to));
@@ -241,7 +251,12 @@ export async function ownedSourceIds(db: Db, userId: number, sourceIds: string[]
 // ---------------------------------------------------------------- sync runs
 
 export async function latestRun(db: Db, userId: number): Promise<SyncRun | null> {
-  const [row] = await db.select().from(syncRuns).where(eq(syncRuns.userId, userId)).orderBy(desc(syncRuns.startedAt), desc(syncRuns.id)).limit(1);
+  const [row] = await db
+    .select()
+    .from(syncRuns)
+    .where(eq(syncRuns.userId, userId))
+    .orderBy(desc(syncRuns.startedAt), desc(syncRuns.id))
+    .limit(1);
   return row ?? null;
 }
 
@@ -276,7 +291,12 @@ export async function latestReceipt(db: Db, userId: number, year: number): Promi
   return row ?? null;
 }
 
-export async function receiptByHash(db: Db, userId: number, year: number, hash: string): Promise<ReceiptRow | null> {
+export async function receiptByHash(
+  db: Db,
+  userId: number,
+  year: number,
+  hash: string,
+): Promise<ReceiptRow | null> {
   const [row] = await db
     .select()
     .from(receipts)
@@ -320,7 +340,10 @@ export async function getCheckin(db: Db, userId: number, date: string) {
 }
 
 export async function allKept(db: Db, userId: number): Promise<Set<string>> {
-  const rows = await db.select({ k: dailyCheckins.keptEventIds }).from(dailyCheckins).where(eq(dailyCheckins.userId, userId));
+  const rows = await db
+    .select({ k: dailyCheckins.keptEventIds })
+    .from(dailyCheckins)
+    .where(eq(dailyCheckins.userId, userId));
   return new Set(rows.flatMap((r) => r.k));
 }
 
@@ -332,15 +355,31 @@ export async function saveCheckin(db: Db, userId: number, date: string, kept: st
     if (note) {
       const [ev] = await tx
         .insert(events)
-        .values({ userId, sourceId, kind: 'note', title: note, occurredAt: new Date(`${date}T17:00:00Z`), metadata: { note } })
-        .onConflictDoUpdate({ target: [events.userId, events.sourceId], set: { title: note, metadata: { note } } })
+        .values({
+          userId,
+          sourceId,
+          kind: 'note',
+          title: note,
+          occurredAt: new Date(`${date}T17:00:00Z`),
+          metadata: { note },
+        })
+        .onConflictDoUpdate({
+          target: [events.userId, events.sourceId],
+          set: { title: note, metadata: { note } },
+        })
         .returning({ id: events.id });
       noteEventId = ev?.id ?? null;
       if (noteEventId) {
         const helped = /unblock|help|pair|mentor|review|onboard|answer|support|explain/i.test(note);
         await tx
           .insert(classifications)
-          .values({ eventId: noteEventId, bucket: helped ? 'helped' : 'built', confidence: 0.7, method: 'rule', reason: 'A note in your own words' })
+          .values({
+            eventId: noteEventId,
+            bucket: helped ? 'helped' : 'built',
+            confidence: 0.7,
+            method: 'rule',
+            reason: 'A note in your own words',
+          })
           .onConflictDoNothing();
       }
     } else {
@@ -350,7 +389,10 @@ export async function saveCheckin(db: Db, userId: number, date: string, kept: st
     await tx
       .insert(dailyCheckins)
       .values(values)
-      .onConflictDoUpdate({ target: [dailyCheckins.userId, dailyCheckins.date], set: { keptEventIds: kept, note, noteEventId } });
+      .onConflictDoUpdate({
+        target: [dailyCheckins.userId, dailyCheckins.date],
+        set: { keptEventIds: kept, note, noteEventId },
+      });
     return values;
   });
 }
@@ -387,8 +429,17 @@ export async function usageTotals(db: Db, today = new Date().toISOString().slice
 
 /** Everything stored for a user, for the privacy page. */
 export async function storedCounts(db: Db, userId: number) {
-  const count = async (table: typeof events | typeof repos | typeof receipts | typeof dailyCheckins | typeof syncRuns) =>
-    Number((await db.select({ n: sql<number>`count(*)` }).from(table).where(eq(table.userId, userId)))[0]?.n ?? 0);
+  const count = async (
+    table: typeof events | typeof repos | typeof receipts | typeof dailyCheckins | typeof syncRuns,
+  ) =>
+    Number(
+      (
+        await db
+          .select({ n: sql<number>`count(*)` })
+          .from(table)
+          .where(eq(table.userId, userId))
+      )[0]?.n ?? 0,
+    );
   return {
     events: await count(events),
     repos: await count(repos),

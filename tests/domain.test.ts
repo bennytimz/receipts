@@ -9,12 +9,20 @@ import { ev, samPack } from './helpers.ts';
 const ctx = buildContext([], ['TypeScript']);
 
 describe('classifier rules', () => {
-  it('puts reviews in Helped', () => expect(classify(ev({ id: 'r', kind: 'review_given' }), ctx).bucket).toBe('helped'));
-  it('puts bug fixes in Fixed', () => expect(classify(ev({ id: 'a', title: 'Fix crash on empty cart' }), ctx).bucket).toBe('fixed'));
-  it('trusts a bug label over the title', () => expect(classify(ev({ id: 'a', title: 'Cart changes', meta: { labels: ['bug'] } }), ctx).bucket).toBe('fixed'));
-  it('puts docs in Helped', () => expect(classify(ev({ id: 'a', title: 'Write the onboarding guide' }), ctx).bucket).toBe('helped'));
-  it('puts features in Built', () => expect(classify(ev({ id: 'a', title: 'Add dark mode to settings' }), ctx).bucket).toBe('built'));
-  it('puts spikes in Learned', () => expect(classify(ev({ id: 'a', title: 'Spike: try out WebGPU' }), ctx).bucket).toBe('learned'));
+  it('puts reviews in Helped', () =>
+    expect(classify(ev({ id: 'r', kind: 'review_given' }), ctx).bucket).toBe('helped'));
+  it('puts bug fixes in Fixed', () =>
+    expect(classify(ev({ id: 'a', title: 'Fix crash on empty cart' }), ctx).bucket).toBe('fixed'));
+  it('trusts a bug label over the title', () =>
+    expect(classify(ev({ id: 'a', title: 'Cart changes', meta: { labels: ['bug'] } }), ctx).bucket).toBe(
+      'fixed',
+    ));
+  it('puts docs in Helped', () =>
+    expect(classify(ev({ id: 'a', title: 'Write the onboarding guide' }), ctx).bucket).toBe('helped'));
+  it('puts features in Built', () =>
+    expect(classify(ev({ id: 'a', title: 'Add dark mode to settings' }), ctx).bucket).toBe('built'));
+  it('puts spikes in Learned', () =>
+    expect(classify(ev({ id: 'a', title: 'Spike: try out WebGPU' }), ctx).bucket).toBe('learned'));
   it('treats first work in a new language as Learned', () => {
     const events = [ev({ id: 'x', kind: 'commit_batch', language: 'Rust', meta: { commits: 3 } })];
     expect(classifyAll(events, ['TypeScript'])[0]?.bucket).toBe('learned');
@@ -24,7 +32,9 @@ describe('classifier rules', () => {
     expect(unclear(all).map((e) => e.id)).toEqual(['v']);
   });
   it('sorts notes about helping into Helped', () =>
-    expect(classify(ev({ id: 'n', kind: 'note', repo: null, title: 'Unblocked the payments team' }), ctx).bucket).toBe('helped'));
+    expect(
+      classify(ev({ id: 'n', kind: 'note', repo: null, title: 'Unblocked the payments team' }), ctx).bucket,
+    ).toBe('helped'));
 });
 
 describe('evidence pack', () => {
@@ -38,7 +48,8 @@ describe('evidence pack', () => {
   });
   it('gives every item a stable, bucket-prefixed id', () => {
     expect(new Set(pack.items.map((i) => i.id)).size).toBe(pack.items.length);
-    for (const i of pack.items) expect(i.id[0]).toBe({ built: 'b', fixed: 'x', helped: 'h', learned: 'l' }[i.bucket]);
+    for (const i of pack.items)
+      expect(i.id[0]).toBe({ built: 'b', fixed: 'x', helped: 'h', learned: 'l' }[i.bucket]);
   });
   it('groups reviews by the person helped', () => {
     const lena = pack.items.find((i) => i.kind === 'review_given' && i.people.includes('lena-k'));
@@ -69,13 +80,16 @@ describe('plain writer', () => {
   const pack = samPack();
   const draft = plainDraft(pack);
   it('writes every section that has evidence', () => {
-    for (const s of ['opening', 'built', 'fixed', 'helped', 'learned', 'closing'] as const) expect(draft[s].length).toBeGreaterThan(0);
+    for (const s of ['opening', 'built', 'fixed', 'helped', 'learned', 'closing'] as const)
+      expect(draft[s].length).toBeGreaterThan(0);
   });
   it('passes its own verifier with nothing cut', () => {
     expect(verifyDraft(draft, pack).report.removed).toEqual([]);
   });
   it('writes in the first person and in plain language', () => {
-    expect(draft.helped[0]?.text).toMatch(/^I reviewed 61 pull requests\. That’s 61 times I made someone’s code better\.$/);
+    expect(draft.helped[0]?.text).toMatch(
+      /^I reviewed 61 pull requests\. That’s 61 times I made someone’s code better\.$/,
+    );
   });
   it('handles an empty year', () => {
     const p = buildPack([], { year: 2026, login: 'new' });

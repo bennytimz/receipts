@@ -6,7 +6,14 @@ import { z } from 'zod';
 import { decideDraft, mayClassify, parseCaps, aiCredits, dbCredits, type CapConfig } from '../shared/caps.ts';
 import { SECTIONS, type ClassifiedEvent, type VerifiedDraft } from '../shared/domain.ts';
 import { buildPack, packHash, localDate } from '../shared/evidence.ts';
-import { buildYearView, totalsOf, toTimeline, yesterdayOf, type ReceiptView, type YearView } from '../shared/views.ts';
+import {
+  buildYearView,
+  totalsOf,
+  toTimeline,
+  yesterdayOf,
+  type ReceiptView,
+  type YearView,
+} from '../shared/views.ts';
 import { draftWithAi, plainResult, type DraftResult } from './ai/drafter.ts';
 import { classifyUnclear } from './ai/classifier.ts';
 import { providerFromEnv } from './ai/provider.ts';
@@ -43,7 +50,8 @@ interface Session {
 
 type Env = { Variables: { session: Session | null; usedDb: boolean } };
 
-const isSecure = () => process.env.NETLIFY_DEV !== 'true' && !process.env.VITEST && process.env.NODE_ENV !== 'test';
+const isSecure = () =>
+  process.env.NETLIFY_DEV !== 'true' && !process.env.VITEST && process.env.NODE_ENV !== 'test';
 
 function origin(c: Context): string {
   if (process.env.URL && isSecure()) return process.env.URL;
@@ -69,7 +77,9 @@ function rateLimited(key: string, perMinute: number, burst = perMinute): boolean
 }
 
 const clientIp = (c: Context) =>
-  c.req.header('x-nf-client-connection-ip') ?? c.req.header('x-forwarded-for')?.split(',')[0]?.trim() ?? 'local';
+  c.req.header('x-nf-client-connection-ip') ??
+  c.req.header('x-forwarded-for')?.split(',')[0]?.trim() ??
+  'local';
 
 function limit(name: string, perMinute: number, burst?: number) {
   return async (c: Context<Env>, next: Next) => {
@@ -111,7 +121,8 @@ async function withDb(c: Context<Env>): Promise<Db | Response> {
     return c.json(
       {
         error: 'resting',
-        message: 'Receipts has used its database budget for now, so signed-in years are resting. The sample year still works.',
+        message:
+          'Receipts has used its database budget for now, so signed-in years are resting. The sample year still works.',
       },
       503,
     );
@@ -169,7 +180,12 @@ const SYNC_ERRORS: Record<string, string> = {
   bad_response: 'GitHub sent something unexpected. We saved our place; try again shortly.',
 };
 
-async function startSync(db: Db, userId: number, login: string, opts: { force?: boolean } = {}): Promise<Job> {
+async function startSync(
+  db: Db,
+  userId: number,
+  login: string,
+  opts: { force?: boolean } = {},
+): Promise<Job> {
   const existing = jobs.get(userId);
   if (existing && !existing.finished) return existing;
 
@@ -177,7 +193,12 @@ async function startSync(db: Db, userId: number, login: string, opts: { force?: 
   const now = new Date();
   let run = last?.status === 'running' ? last : null;
   if (!run) {
-    if (last?.status === 'done' && !opts.force && last.finishedAt && now.getTime() - last.finishedAt.getTime() < 10 * 60_000) {
+    if (
+      last?.status === 'done' &&
+      !opts.force &&
+      last.finishedAt &&
+      now.getTime() - last.finishedAt.getTime() < 10 * 60_000
+    ) {
       const job: Job = {
         progress: { phase: 'done', counts: last.counts, restricted: 0, message: 'Already up to date.' },
         listeners: new Set(),
@@ -218,7 +239,15 @@ async function startSync(db: Db, userId: number, login: string, opts: { force?: 
       if (!token) throw new GitHubError('no token', 401, 'auth');
       const from = new Date(cursor.from ?? now.getTime() - 365 * 86_400_000);
       const to = new Date(cursor.to ?? now.toISOString());
-      await runSync({ db, userId, runId, cursor, counts: run.counts, source: githubSource(token, login, from, to), onProgress: emit });
+      await runSync({
+        db,
+        userId,
+        runId,
+        cursor,
+        counts: run.counts,
+        source: githubSource(token, login, from, to),
+        onProgress: emit,
+      });
       await aiClassify(db, userId);
       yearCache.delete(userId);
       log('sync done', { user: userId });
@@ -235,7 +264,8 @@ async function startSync(db: Db, userId: number, login: string, opts: { force?: 
         if (jobs.get(userId) === job) jobs.delete(userId);
       }, 60_000);
       const minutes = meter.takeUnflushedMinutes();
-      if (minutes > 0) await store.addUsage(db, 'db_compute', minutes, dbCredits(minutes)).catch(() => undefined);
+      if (minutes > 0)
+        await store.addUsage(db, 'db_compute', minutes, dbCredits(minutes)).catch(() => undefined);
     }
   })();
   return job;
@@ -272,7 +302,19 @@ async function aiClassify(db: Db, userId: number) {
     db,
     [...decisions].flatMap(([id, bucket]) => {
       const e = byId.get(id);
-      return e ? [{ eventId: e.dbId, c: { bucket, confidence: 0.7, method: 'ai' as const, reason: 'Sorted by the AI from its title' } }] : [];
+      return e
+        ? [
+            {
+              eventId: e.dbId,
+              c: {
+                bucket,
+                confidence: 0.7,
+                method: 'ai' as const,
+                reason: 'Sorted by the AI from its title',
+              },
+            },
+          ]
+        : [];
     }),
   );
 }
@@ -301,7 +343,11 @@ async function yearView(db: Db, s: Session, year: number): Promise<YearView | nu
 const currentYear = () => new Date().getUTCFullYear();
 
 function receiptView(row: store.ReceiptRow, notice?: string): ReceiptView {
-  const stored = row.draft as { draft: VerifiedDraft; facts: ReceiptView['facts']; items: ReceiptView['items'] };
+  const stored = row.draft as {
+    draft: VerifiedDraft;
+    facts: ReceiptView['facts'];
+    items: ReceiptView['items'];
+  };
   const fakePack = { facts: stored.facts } as Parameters<typeof totalsOf>[0];
   return {
     year: row.year,
@@ -334,7 +380,8 @@ export function createApp() {
     c.header('X-Frame-Options', 'DENY');
     c.header('Cache-Control', c.res.headers.get('Cache-Control') ?? 'no-store');
     if (isSecure()) c.header('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
-    c.header('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'");
+    if (!c.res.headers.has('Content-Security-Policy'))
+      c.header('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'");
     await flushMeter(c);
   });
 
@@ -344,7 +391,8 @@ export function createApp() {
       const o = c.req.header('origin');
       if (o && new URL(o).host !== new URL(origin(c)).host) return c.json({ error: 'forbidden' }, 403);
       const cookie = getCookie(c, CSRF);
-      if (!cookie || cookie !== c.req.header('x-csrf-token')) return c.json({ error: 'csrf', message: 'Please refresh the page and try again.' }, 403);
+      if (!cookie || cookie !== c.req.header('x-csrf-token'))
+        return c.json({ error: 'csrf', message: 'Please refresh the page and try again.' }, 403);
     }
     await next();
   });
@@ -358,13 +406,19 @@ export function createApp() {
 
   app.get('/api/config', async (c) => {
     const rc = await runtimeConfig();
-    return c.json({ aiEnabled: (await capConfig()).aiEnabled, installUrl: installUrl(), notice: rc.notice ?? null });
+    return c.json({
+      aiEnabled: (await capConfig()).aiEnabled,
+      installUrl: installUrl(),
+      notice: rc.notice ?? null,
+    });
   });
 
   app.get('/api/sample/draft', async (c) => {
     const draft = await sampleDraft();
+    // The CDN keeps it for an hour, so the sample costs the server almost nothing.
     c.header('Cache-Control', 'public, max-age=300');
-    return draft ? c.json(draft) : c.json({ error: 'none' }, 404);
+    c.header('Netlify-CDN-Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
+    return draft ? c.json(draft) : c.body(null, 204);
   });
 
   // ------------------------------------------------------------ auth
@@ -397,7 +451,8 @@ export function createApp() {
     if (c.req.query('error')) return c.redirect('/?error=denied');
     // Arriving from "install the app" carries no state of ours: sign in properly.
     if (!state && c.req.query('installation_id')) return c.redirect('/auth/login');
-    if (!code || !saved || saved.exp < Date.now() || saved.state !== state) return c.redirect('/?error=expired');
+    if (!code || !saved || saved.exp < Date.now() || saved.state !== state)
+      return c.redirect('/?error=expired');
     let tokens;
     let viewer;
     try {
@@ -425,7 +480,13 @@ export function createApp() {
       path: '/',
       maxAge: SESSION_DAYS * 86_400,
     });
-    setCookie(c, CSRF, randomToken(18), { httpOnly: false, secure: isSecure(), sameSite: 'Lax', path: '/', maxAge: SESSION_DAYS * 86_400 });
+    setCookie(c, CSRF, randomToken(18), {
+      httpOnly: false,
+      secure: isSecure(),
+      sameSite: 'Lax',
+      path: '/',
+      maxAge: SESSION_DAYS * 86_400,
+    });
     log('signed in', { user: user.id });
     const last = await store.latestRun(db, user.id);
     return c.redirect(last?.status === 'done' ? '/app' : '/app/sync');
@@ -456,7 +517,9 @@ export function createApp() {
     }
     return c.json({
       person: { login: user.login, name: user.displayName, avatarUrl: user.avatarUrl },
-      sync: last ? { status: last.status, finishedAt: last.finishedAt, counts: last.counts, error: last.error } : null,
+      sync: last
+        ? { status: last.status, finishedAt: last.finishedAt, counts: last.counts, error: last.error }
+        : null,
       installUrl: installUrl(),
     });
   });
@@ -490,13 +553,19 @@ export function createApp() {
       }
       await stream.writeSSE({ event: 'progress', data: JSON.stringify(job.progress) });
       if (job.finished) {
-        await stream.writeSSE({ event: job.error ? 'error' : 'done', data: JSON.stringify(job.error ?? job.progress) });
+        await stream.writeSSE({
+          event: job.error ? 'error' : 'done',
+          data: JSON.stringify(job.error ?? job.progress),
+        });
         return;
       }
       await new Promise<void>((resolve) => {
         const listener = (p: Progress | { error: string; message: string }) => {
           const isError = 'error' in p;
-          void stream.writeSSE({ event: isError ? 'error' : p.phase === 'done' ? 'done' : 'progress', data: JSON.stringify(p) });
+          void stream.writeSSE({
+            event: isError ? 'error' : p.phase === 'done' ? 'done' : 'progress',
+            data: JSON.stringify(p),
+          });
           if (isError || (!isError && p.phase === 'done')) finish();
         };
         const heartbeat = setInterval(() => void stream.writeSSE({ event: 'ping', data: '' }), 15_000);
@@ -551,7 +620,11 @@ export function createApp() {
     const year = Number(c.req.query('year')) || currentYear();
     const view = await yearView(db, s, year);
     if (!view) return c.json({ error: 'signed_out' }, 401);
-    if (!view.events.length) return c.json({ error: 'empty', message: 'There’s nothing to write about yet. Import your year first.' }, 409);
+    if (!view.events.length)
+      return c.json(
+        { error: 'empty', message: 'There’s nothing to write about yet. Import your year first.' },
+        409,
+      );
 
     const events = await store.listEvents(db, s.uid);
     const user = await store.getUser(db, s.uid);
@@ -563,7 +636,10 @@ export function createApp() {
     const cached = await store.receiptByHash(db, s.uid, year, hash);
     const caps = await capsFor(db, s.uid, year);
     if (cached && (cached.writer === 'ai' || !caps.allowed || caps.writer === 'plain')) {
-      return c.json({ receipt: receiptView(cached, 'Nothing new since your last draft, so here it is again.'), caps });
+      return c.json({
+        receipt: receiptView(cached, 'Nothing new since your last draft, so here it is again.'),
+        caps,
+      });
     }
     if (!caps.allowed) return c.json({ error: 'capped', message: caps.message, caps }, 429);
 
@@ -593,13 +669,29 @@ export function createApp() {
       evidenceHash: hash,
       verificationReport: result.report,
     });
-    log('receipt written', { user: s.uid, writer: result.writer, attempts: result.attempts, removed: result.report.removed.length });
+    log('receipt written', {
+      user: s.uid,
+      writer: result.writer,
+      attempts: result.attempts,
+      removed: result.report.removed.length,
+    });
     return c.json({ receipt: receiptView(row, result.fallback), caps: await capsFor(db, s.uid, year) });
   });
 
   const EditBody = z.object({
     year: z.number().int(),
-    draft: z.record(z.enum(SECTIONS), z.array(z.object({ text: z.string().min(1).max(600), evidenceIds: z.array(z.string().max(40)).max(8), edited: z.boolean().optional() })).max(12)),
+    draft: z.record(
+      z.enum(SECTIONS),
+      z
+        .array(
+          z.object({
+            text: z.string().min(1).max(600),
+            evidenceIds: z.array(z.string().max(40)).max(8),
+            edited: z.boolean().optional(),
+          }),
+        )
+        .max(12),
+    ),
   });
 
   app.put('/api/receipt', needSession, limit('edit', 30), async (c) => {
@@ -611,7 +703,10 @@ export function createApp() {
     const row = await store.latestReceipt(db, s.uid, body.data.year);
     if (!row) return c.json({ error: 'missing' }, 404);
     const stored = row.draft as { draft: VerifiedDraft; facts: unknown[]; items: { id: string }[] };
-    const known = new Set([...stored.items.map((i) => i.id), ...(stored.facts as { id: string }[]).map((f) => f.id)]);
+    const known = new Set([
+      ...stored.items.map((i) => i.id),
+      ...(stored.facts as { id: string }[]).map((f) => f.id),
+    ]);
     const draft = Object.fromEntries(
       SECTIONS.map((sec) => {
         const before = new Map(stored.draft[sec].map((x) => [x.text, x]));
@@ -620,7 +715,11 @@ export function createApp() {
           (body.data.draft[sec] ?? []).map((x) => ({
             text: x.text.trim(),
             evidenceIds: x.evidenceIds.filter((id) => known.has(id)),
-            ...(before.has(x.text.trim()) ? (before.get(x.text.trim())?.edited ? { edited: true } : {}) : { edited: true }),
+            ...(before.has(x.text.trim())
+              ? before.get(x.text.trim())?.edited
+                ? { edited: true }
+                : {}
+              : { edited: true }),
           })),
         ];
       }),
@@ -642,22 +741,38 @@ export function createApp() {
     const date = yesterdayOf(today);
     const from = new Date(Date.parse(`${date}T00:00:00Z`) - 86_400_000);
     const to = new Date(Date.parse(`${today}T00:00:00Z`) + 86_400_000);
-    const events = (await store.listEvents(db, s.uid, from, to)).filter((e) => localDate(e.occurredAt, user.timeZone) === date && e.kind !== 'note');
+    const events = (await store.listEvents(db, s.uid, from, to)).filter(
+      (e) => localDate(e.occurredAt, user.timeZone) === date && e.kind !== 'note',
+    );
     const checkin = await store.getCheckin(db, s.uid, date);
-    return c.json({ date, events: toTimeline(events as ClassifiedEvent[], user.timeZone), checkin: checkin ? { kept: checkin.keptEventIds, note: checkin.note } : null });
+    return c.json({
+      date,
+      events: toTimeline(events as ClassifiedEvent[], user.timeZone),
+      checkin: checkin ? { kept: checkin.keptEventIds, note: checkin.note } : null,
+    });
   });
 
   app.put('/api/today', needSession, limit('today', 20), async (c) => {
     const s = c.get('session') as Session;
     const body = z
-      .object({ date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), kept: z.array(z.string().max(200)).max(100), note: z.string().max(200).nullable() })
+      .object({
+        date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+        kept: z.array(z.string().max(200)).max(100),
+        note: z.string().max(200).nullable(),
+      })
       .safeParse(await c.req.json().catch(() => null));
     if (!body.success) return c.json({ error: 'invalid' }, 400);
     const db = await withDb(c);
     if (db instanceof Response) return db;
     const owned = await store.ownedSourceIds(db, s.uid, body.data.kept);
     const note = body.data.note?.trim() || null;
-    await store.saveCheckin(db, s.uid, body.data.date, body.data.kept.filter((k) => owned.has(k)), note);
+    await store.saveCheckin(
+      db,
+      s.uid,
+      body.data.date,
+      body.data.kept.filter((k) => owned.has(k)),
+      note,
+    );
     yearCache.delete(s.uid);
     return c.json({ ok: true });
   });
@@ -671,7 +786,9 @@ export function createApp() {
     const tokens = await store.loadTokens(db, s.uid);
     return c.json({
       counts: await store.storedCounts(db, s.uid),
-      token: tokens ? { encrypted: true, expiresAt: tokens.accessExpiresAt, refreshable: !!tokens.refresh } : null,
+      token: tokens
+        ? { encrypted: true, expiresAt: tokens.accessExpiresAt, refreshable: !!tokens.refresh }
+        : null,
     });
   });
 
@@ -701,6 +818,26 @@ export function createApp() {
   });
 
   app.all('/api/*', (c) => c.json({ error: 'not_found' }, 404));
+
+  // Local only: `netlify dev` hands every non-static path to this server,
+  // ahead of the SPA rewrites in netlify.toml. In production the server's
+  // `path` config keeps it to /api and /auth, and the CDN serves the app.
+  if (process.env.NETLIFY_DEV === 'true') {
+    const SPA =
+      /^\/(sample(\/(receipt|today))?|app(\/(sync|receipt|today|privacy))?|connect|engineering|why)\/?$/;
+    app.get('*', async (c) => {
+      const { readFile } = await import('node:fs/promises');
+      const path = new URL(c.req.url).pathname;
+      const html = await readFile(new URL('../dist/index.html', import.meta.url), 'utf8').catch(() => null);
+      if (html === null) return c.text('Run npm run build first.', 503);
+      c.header(
+        'Content-Security-Policy',
+        "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://avatars.githubusercontent.com; font-src 'self'; connect-src 'self'; frame-ancestors 'none'",
+      );
+      c.header('Cache-Control', 'no-cache');
+      return c.html(html, SPA.test(path) ? 200 : 404);
+    });
+  }
 
   app.onError((err, c) => {
     log('error', { path: new URL(c.req.url).pathname, message: err.message.slice(0, 120) });

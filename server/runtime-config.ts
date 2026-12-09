@@ -12,7 +12,8 @@ export type RuntimeConfig = z.infer<typeof Config>;
 let cached: { value: RuntimeConfig; at: number } | null = null;
 let sampleCached: { value: unknown; at: number } | null = null;
 
-const useBlobs = () => process.env.NETLIFY_DEV !== 'true' && !process.env.VITEST && !!process.env.NETLIFY_BLOBS_CONTEXT;
+const blobsAvailable = () =>
+  process.env.NETLIFY_DEV !== 'true' && !process.env.VITEST && !!process.env.NETLIFY_BLOBS_CONTEXT;
 
 async function store() {
   const { getStore } = await import('@netlify/blobs');
@@ -22,7 +23,7 @@ async function store() {
 export async function runtimeConfig(): Promise<RuntimeConfig> {
   if (cached && Date.now() - cached.at < 60_000) return cached.value;
   let value: RuntimeConfig = {};
-  if (useBlobs()) {
+  if (blobsAvailable()) {
     try {
       const raw = await (await store()).get('config', { type: 'json' });
       const parsed = Config.safeParse(raw ?? {});
@@ -39,7 +40,7 @@ export async function runtimeConfig(): Promise<RuntimeConfig> {
 export async function sampleDraft(): Promise<unknown> {
   if (sampleCached && Date.now() - sampleCached.at < 10 * 60_000) return sampleCached.value;
   let value: unknown = null;
-  if (useBlobs()) {
+  if (blobsAvailable()) {
     try {
       value = await (await store()).get('sample-draft', { type: 'json' });
     } catch {

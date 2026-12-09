@@ -38,8 +38,13 @@ const page = `<!doctype html><meta charset="utf-8"><title>Create the Receipts Gi
 
 function setEnv(lines) {
   const existing = fs.existsSync('.env') ? fs.readFileSync('.env', 'utf8') : '';
-  const keep = existing.split('\n').filter((l) => l && !Object.keys(lines).some((k) => l.startsWith(k + '=')));
-  fs.writeFileSync('.env', [...keep, ...Object.entries(lines).map(([k, v]) => `${k}=${v}`)].join('\n') + '\n');
+  const keep = existing
+    .split('\n')
+    .filter((l) => l && !Object.keys(lines).some((k) => l.startsWith(k + '=')));
+  fs.writeFileSync(
+    '.env',
+    [...keep, ...Object.entries(lines).map(([k, v]) => `${k}=${v}`)].join('\n') + '\n',
+  );
 }
 
 const server = http.createServer(async (req, res) => {
@@ -68,14 +73,20 @@ const server = http.createServer(async (req, res) => {
     setEnv(vals);
     fs.writeFileSync('.github-app.pem.local', app.pem);
     for (const [k, v] of Object.entries(vals)) {
-      try { execFileSync('netlify', ['env:set', k, v, ...(k === 'GITHUB_CLIENT_SECRET' ? ['--secret'] : [])], {
-        stdio: 'inherit',
-        shell: process.platform === 'win32',
-      }); } catch (e) { console.error('env:set failed for', k, e.message); }
+      try {
+        execFileSync('netlify', ['env:set', k, v, ...(k === 'GITHUB_CLIENT_SECRET' ? ['--secret'] : [])], {
+          stdio: 'inherit',
+          shell: process.platform === 'win32',
+        });
+      } catch (e) {
+        console.error('env:set failed for', k, e.message);
+      }
     }
-    res.writeHead(200, { 'content-type': 'text/html' }).end(
-      `<body style="font:16px system-ui;max-width:560px;margin:15vh auto"><h1>Done ✓</h1><p>The app <b>${app.slug}</b> exists and its keys are saved. You can close this tab.</p></body>`,
-    );
+    res
+      .writeHead(200, { 'content-type': 'text/html' })
+      .end(
+        `<body style="font:16px system-ui;max-width:560px;margin:15vh auto"><h1>Done ✓</h1><p>The app <b>${app.slug}</b> exists and its keys are saved. You can close this tab.</p></body>`,
+      );
     console.log('GITHUB_APP_CREATED', app.slug, app.html_url);
     setTimeout(() => process.exit(0), 500);
   }

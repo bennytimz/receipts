@@ -13,9 +13,12 @@ import { WRITES_CODE } from './classify.ts';
 
 export function localDate(iso: string, timeZone = 'UTC'): string {
   try {
-    return new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(
-      new Date(iso),
-    );
+    return new Intl.DateTimeFormat('en-CA', {
+      timeZone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(new Date(iso));
   } catch {
     return iso.slice(0, 10);
   }
@@ -34,7 +37,8 @@ function increment<K>(m: Map<K, number>, k: K, by = 1) {
 
 function top<K>(m: Map<K, number>): [K, number] | null {
   let best: [K, number] | null = null;
-  for (const [k, v] of m) if (!best || v > best[1] || (v === best[1] && String(k) < String(best[0]))) best = [k, v];
+  for (const [k, v] of m)
+    if (!best || v > best[1] || (v === best[1] && String(k) < String(best[0]))) best = [k, v];
   return best;
 }
 
@@ -81,13 +85,19 @@ export function buildPack(events: ClassifiedEvent[], opts: PackOptions): Evidenc
   const notes = count('note');
   const repos = new Set(inYear.map(({ e }) => e.repo).filter((r): r is string => !!r));
   const languages = new Set(
-    inYear.filter(({ e }) => e.kind !== 'review_given').map(({ e }) => e.language).filter((l): l is string => !!l),
+    inYear
+      .filter(({ e }) => e.kind !== 'review_given')
+      .map(({ e }) => e.language)
+      .filter((l): l is string => !!l),
   );
 
   const byAuthor = new Map<string, number>();
   const byRepoReviews = new Map<string, number>();
   const byWeek = new Map<string, number>();
-  const months = Object.fromEntries(BUCKETS.map((b) => [b, Array<number>(12).fill(0)])) as Record<Bucket, number[]>;
+  const months = Object.fromEntries(BUCKETS.map((b) => [b, Array<number>(12).fill(0)])) as Record<
+    Bucket,
+    number[]
+  >;
   const byBucket = new Map<Bucket, number>();
 
   for (const { e, date } of inYear) {
@@ -127,14 +137,33 @@ export function buildPack(events: ClassifiedEvent[], opts: PackOptions): Evidenc
     { id: 'f-commits', label: 'Commits', value: commits },
     { id: 'f-repos', label: 'Repositories', value: repos.size },
     { id: 'f-languages', label: 'Languages', value: languages.size },
-    { id: 'f-people', label: 'People whose work you reviewed', value: byAuthor.size, people: [...byAuthor.keys()] },
+    {
+      id: 'f-people',
+      label: 'People whose work you reviewed',
+      value: byAuthor.size,
+      people: [...byAuthor.keys()],
+    },
     { id: 'f-notes', label: 'Notes you wrote', value: notes },
-    ...BUCKETS.map((b) => ({ id: `f-${b}`, label: `${b[0]?.toUpperCase()}${b.slice(1)} items`, value: byBucket.get(b) ?? 0 })),
+    ...BUCKETS.map((b) => ({
+      id: `f-${b}`,
+      label: `${b[0]?.toUpperCase()}${b.slice(1)} items`,
+      value: byBucket.get(b) ?? 0,
+    })),
   ];
   if (busiest)
-    facts.push({ id: 'f-busiest-week', label: `Busiest week (from ${busiest[0]})`, value: busiest[1], date: busiest[0] });
+    facts.push({
+      id: 'f-busiest-week',
+      label: `Busiest week (from ${busiest[0]})`,
+      value: busiest[1],
+      date: busiest[0],
+    });
   if (topRepo)
-    facts.push({ id: 'f-top-repo', label: 'Reviews in the repo you helped most', value: topRepo[1], repos: [topRepo[0]] });
+    facts.push({
+      id: 'f-top-repo',
+      label: 'Reviews in the repo you helped most',
+      value: topRepo[1],
+      repos: [topRepo[0]],
+    });
   if (topPerson)
     facts.push({
       id: 'f-top-person',
@@ -173,7 +202,8 @@ export function buildPack(events: ClassifiedEvent[], opts: PackOptions): Evidenc
           id: '',
           bucket,
           kind: 'review_given',
-          title: rs.length === 1 ? `Reviewed “${last.e.title}”` : `Reviewed ${rs.length} pull requests by @${who}`,
+          title:
+            rs.length === 1 ? `Reviewed “${last.e.title}”` : `Reviewed ${rs.length} pull requests by @${who}`,
           repo: reposReviewed.length === 1 ? (reposReviewed[0] ?? null) : (last.e.repo ?? null),
           date: last.date,
           people: who === 'someone' ? [] : [who],
@@ -214,5 +244,8 @@ export function factValue(pack: EvidencePack, id: string): number | undefined {
 export async function packHash(pack: EvidencePack): Promise<string> {
   const data = new TextEncoder().encode(JSON.stringify({ f: pack.facts, i: pack.items }));
   const digest = await crypto.subtle.digest('SHA-256', data);
-  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, 32);
+  return [...new Uint8Array(digest)]
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('')
+    .slice(0, 32);
 }

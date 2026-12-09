@@ -13,7 +13,11 @@ const check = (s: Sentence, opts = {}) => verifyDraft(one(s), pack, opts);
 
 describe('verifier', () => {
   it('keeps a true sentence with a matching count', () => {
-    const r = check({ text: `I reviewed ${fact('f-reviews').value} pull requests.`, evidence_ids: ['f-reviews'], claims: [{ type: 'count', value: fact('f-reviews').value }] });
+    const r = check({
+      text: `I reviewed ${fact('f-reviews').value} pull requests.`,
+      evidence_ids: ['f-reviews'],
+      claims: [{ type: 'count', value: fact('f-reviews').value }],
+    });
     expect(r.report.removed).toEqual([]);
     expect(r.draft.helped).toHaveLength(1);
   });
@@ -30,30 +34,56 @@ describe('verifier', () => {
 
   it('cuts a wrong declared count', () => {
     const n = fact('f-reviews').value + 12;
-    const r = check({ text: `I reviewed ${n} pull requests.`, evidence_ids: ['f-reviews'], claims: [{ type: 'count', value: n }] });
+    const r = check({
+      text: `I reviewed ${n} pull requests.`,
+      evidence_ids: ['f-reviews'],
+      claims: [{ type: 'count', value: n }],
+    });
     expect(r.report.removed[0]?.reasons.join()).toMatch(`the number ${n}`);
   });
 
   it('cuts an undeclared number in the text', () => {
-    const r = check({ text: 'I cut deploy time by 40% across the team.', evidence_ids: [item('b').id], claims: [] });
+    const r = check({
+      text: 'I cut deploy time by 40% across the team.',
+      evidence_ids: [item('b').id],
+      claims: [],
+    });
     expect(r.report.removed[0]?.reasons.join()).toMatch('the number 40 has no receipt');
   });
 
   it('accepts a number that is a declared string with a comma', () => {
     const v = fact('f-contributions').value;
-    const r = check({ text: `I made ${v.toLocaleString('en-US')} contributions.`, evidence_ids: ['f-contributions'], claims: [{ type: 'count', value: v.toLocaleString('en-US') }] }, {});
+    const r = check(
+      {
+        text: `I made ${v.toLocaleString('en-US')} contributions.`,
+        evidence_ids: ['f-contributions'],
+        claims: [{ type: 'count', value: v.toLocaleString('en-US') }],
+      },
+      {},
+    );
     expect(r.report.removed).toEqual([]);
   });
 
   it('accepts a count equal to the number of cited items', () => {
-    const ids = pack.items.filter((i) => i.bucket === 'built').slice(0, 3).map((i) => i.id);
-    const r = check({ text: 'I shipped 3 things in a row.', evidence_ids: ids, claims: [{ type: 'count', value: 3 }] });
+    const ids = pack.items
+      .filter((i) => i.bucket === 'built')
+      .slice(0, 3)
+      .map((i) => i.id);
+    const r = check({
+      text: 'I shipped 3 things in a row.',
+      evidence_ids: ids,
+      claims: [{ type: 'count', value: 3 }],
+    });
     expect(r.report.removed).toEqual([]);
   });
 
   it('cuts a repo that is not in the cited evidence', () => {
     const b = item('b');
-    const r = check({ text: `I shipped “${b.title}”.`, evidence_ids: [b.id], claims: [{ type: 'repo', value: 'lumenhq/secret-project' }] });
+    const r = check({
+      text: `I shipped “${b.title}”.`,
+      evidence_ids: [b.id],
+      claims: [{ type: 'repo', value: 'lumenhq/secret-project' }],
+    });
     expect(r.report.removed[0]?.reasons.join()).toMatch('secret-project');
   });
 
@@ -70,36 +100,62 @@ describe('verifier', () => {
   });
 
   it('cuts a person who is not in the cited evidence', () => {
-    const r = check({ text: 'I mentored @ghost-user every week.', evidence_ids: ['f-top-person'], claims: [{ type: 'person', value: 'ghost-user' }] });
+    const r = check({
+      text: 'I mentored @ghost-user every week.',
+      evidence_ids: ['f-top-person'],
+      claims: [{ type: 'person', value: 'ghost-user' }],
+    });
     expect(r.report.removed[0]?.reasons.join()).toMatch('@ghost-user');
   });
 
   it('accepts the person a fact is about', () => {
     const p = fact('f-top-person');
-    const r = check({ text: `I reviewed most for @${p.people![0]}: ${p.value} pull requests.`, evidence_ids: ['f-top-person'], claims: [{ type: 'person', value: p.people![0]! }, { type: 'count', value: p.value }] });
+    const r = check({
+      text: `I reviewed most for @${p.people![0]}: ${p.value} pull requests.`,
+      evidence_ids: ['f-top-person'],
+      claims: [
+        { type: 'person', value: p.people![0]! },
+        { type: 'count', value: p.value },
+      ],
+    });
     expect(r.report.removed).toEqual([]);
   });
 
   it('cuts a month that nothing cited happened in', () => {
     const b = pack.items.find((i) => i.date.startsWith('2026-02'))!;
-    const r = check({ text: `In October I shipped “${b.title}”.`, evidence_ids: [b.id], claims: [{ type: 'date', value: '2026-10' }] });
+    const r = check({
+      text: `In October I shipped “${b.title}”.`,
+      evidence_ids: [b.id],
+      claims: [{ type: 'date', value: '2026-10' }],
+    });
     expect(r.report.removed[0]?.reasons.join()).toMatch('October');
   });
 
   it('cuts a wrong exact date', () => {
     const b = item('b');
-    const r = check({ text: `I shipped “${b.title}”.`, evidence_ids: [b.id], claims: [{ type: 'date', value: '2026-01-01' }] });
+    const r = check({
+      text: `I shipped “${b.title}”.`,
+      evidence_ids: [b.id],
+      claims: [{ type: 'date', value: '2026-01-01' }],
+    });
     expect(r.report.removed[0]?.reasons.join()).toMatch('2026-01-01');
   });
 
   it('cuts evidence that belongs to another user', () => {
     const b = item('b');
-    const r = check({ text: `I shipped “${b.title}”.`, evidence_ids: [b.id], claims: [] }, { ownsEvent: () => false });
+    const r = check(
+      { text: `I shipped “${b.title}”.`, evidence_ids: [b.id], claims: [] },
+      { ownsEvent: () => false },
+    );
     expect(r.report.removed[0]?.reasons.join()).toMatch('isn’t yours');
   });
 
   it('rejects a non-numeric count claim', () => {
-    const r = check({ text: 'I reviewed many pull requests.', evidence_ids: ['f-reviews'], claims: [{ type: 'count', value: 'many' }] });
+    const r = check({
+      text: 'I reviewed many pull requests.',
+      evidence_ids: ['f-reviews'],
+      claims: [{ type: 'count', value: 'many' }],
+    });
     expect(r.report.removed[0]?.reasons.join()).toMatch('not a number');
   });
 
@@ -112,7 +168,11 @@ describe('verifier', () => {
 
   it('allows the year itself without a claim', () => {
     const v = fact('f-contributions').value;
-    const r = check({ text: `In 2026 I made ${v} contributions.`, evidence_ids: ['f-contributions'], claims: [{ type: 'count', value: v }] });
+    const r = check({
+      text: `In 2026 I made ${v} contributions.`,
+      evidence_ids: ['f-contributions'],
+      claims: [{ type: 'count', value: v }],
+    });
     expect(r.report.removed).toEqual([]);
   });
 

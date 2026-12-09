@@ -67,7 +67,15 @@ export const events = pgTable(
     /** Stable id from the source, e.g. `pr:PR_kwDO...`. */
     sourceId: text('source_id').notNull(),
     kind: text('kind', {
-      enum: ['pr_authored', 'pr_merged', 'review_given', 'issue_opened', 'issue_closed', 'commit_batch', 'note'],
+      enum: [
+        'pr_authored',
+        'pr_merged',
+        'review_given',
+        'issue_opened',
+        'issue_closed',
+        'commit_batch',
+        'note',
+      ],
     }).notNull(),
     repoId: integer('repo_id').references(() => repos.id, { onDelete: 'cascade' }),
     title: text('title').notNull(),
@@ -117,8 +125,13 @@ export const syncRuns = pgTable(
     startedAt: timestamp('started_at', { withTimezone: true }).notNull().defaultNow(),
     finishedAt: timestamp('finished_at', { withTimezone: true }),
     cursor: jsonb('cursor').$type<SyncCursor>().notNull().default({ phase: 'prs', after: null }),
-    status: text('status', { enum: ['running', 'done', 'failed'] }).notNull().default('running'),
-    counts: jsonb('counts').$type<SyncCounts>().notNull().default({ prs: 0, reviews: 0, issues: 0, commits: 0, repos: 0 }),
+    status: text('status', { enum: ['running', 'done', 'failed'] })
+      .notNull()
+      .default('running'),
+    counts: jsonb('counts')
+      .$type<SyncCounts>()
+      .notNull()
+      .default({ prs: 0, reviews: 0, issues: 0, commits: 0, repos: 0 }),
     error: text('error'),
   },
   (t) => [index('sync_runs_user').on(t.userId, t.startedAt)],
@@ -167,7 +180,9 @@ export const usageLedger = pgTable(
   'usage_ledger',
   {
     id: serial('id').primaryKey(),
-    date: date('date').notNull().default(sql`CURRENT_DATE`),
+    date: date('date')
+      .notNull()
+      .default(sql`CURRENT_DATE`),
     kind: text('kind', { enum: ['ai_draft', 'ai_classify', 'db_compute'] }).notNull(),
     /** Tokens for AI rows, awake minutes for database rows. */
     units: real('units').notNull(),

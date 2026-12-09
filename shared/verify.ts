@@ -44,7 +44,9 @@ function monthIndexOf(value: string): number | null {
   const v = value.trim();
   const iso = /^(\d{4})-(\d{2})/.exec(v);
   if (iso) return Number(iso[2]) - 1;
-  const i = MONTHS.findIndex((m) => m.toLowerCase() === v.toLowerCase() || m.slice(0, 3).toLowerCase() === v.toLowerCase());
+  const i = MONTHS.findIndex(
+    (m) => m.toLowerCase() === v.toLowerCase() || m.slice(0, 3).toLowerCase() === v.toLowerCase(),
+  );
   return i >= 0 ? i : null;
 }
 
@@ -81,9 +83,7 @@ function checkClaim(claim: Claim, cited: Cited, year: number): string | null {
       if (/^\d{4}$/.test(v)) return Number(v) === year ? null : `the year ${v} is outside this receipt`;
       const m = monthIndexOf(v);
       if (m === null) return `“${v}” is not a date`;
-      return citedMonths(cited).has(m)
-        ? null
-        : `nothing cited happened in ${MONTHS[m]}`;
+      return citedMonths(cited).has(m) ? null : `nothing cited happened in ${MONTHS[m]}`;
     }
   }
 }
@@ -92,7 +92,10 @@ function checkClaim(claim: Claim, cited: Cited, year: number): string | null {
 function scanText(s: Sentence, cited: Cited, pack: EvidencePack): string[] {
   const reasons: string[] = [];
   const declared = new Set(
-    s.claims.filter((c) => c.type === 'count').map((c) => parseNumber(c.value)).filter((n): n is number => n !== null),
+    s.claims
+      .filter((c) => c.type === 'count')
+      .map((c) => parseNumber(c.value))
+      .filter((n): n is number => n !== null),
   );
   const citedText = cited.items.map((i) => `${i.title} ${i.repo ?? ''}`).join(' ');
   const citedNumbers = new Set((citedText.match(/\d+(?:\.\d+)?/g) ?? []).map(Number));
@@ -142,7 +145,10 @@ function scanText(s: Sentence, cited: Cited, pack: EvidencePack): string[] {
 }
 
 function citedMonths(cited: Cited): Set<number> {
-  const dates = [...cited.items.map((i) => i.date), ...cited.facts.map((f) => f.date).filter((d): d is string => !!d)];
+  const dates = [
+    ...cited.items.map((i) => i.date),
+    ...cited.facts.map((f) => f.date).filter((d): d is string => !!d),
+  ];
   return new Set(dates.map((d) => Number(d.slice(5, 7)) - 1));
 }
 
@@ -177,7 +183,8 @@ export function verifyDraft(
         const i = items.get(id);
         if (f) cited.facts.push(f);
         else if (i) {
-          if (opts.ownsEvent && !i.eventIds.every((e) => opts.ownsEvent?.(e))) reasons.push(`receipt ${id} isn’t yours`);
+          if (opts.ownsEvent && !i.eventIds.every((e) => opts.ownsEvent?.(e)))
+            reasons.push(`receipt ${id} isn’t yours`);
           else cited.items.push(i);
         } else reasons.push(`receipt ${id} doesn’t exist`);
       }

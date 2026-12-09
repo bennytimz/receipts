@@ -1,0 +1,13 @@
+dist
+node_modules
+.netlify
+.dev-data
+coverage
+test-results
+playwright-report
+src/sample/*.json
+netlify/database/migrations
+fixtures
+video/out
+package-lock.json
+public/fonts

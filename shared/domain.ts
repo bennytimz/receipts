@@ -1,6 +1,5 @@
 // The words Receipts uses everywhere: events, buckets, evidence and drafts.
 // Pure TypeScript shared by the browser, the server and the tests.
-import { z } from 'zod';
 
 export const EVENT_KINDS = [
   'pr_authored',
@@ -116,31 +115,22 @@ export interface EvidencePack {
 
 // ---------------------------------------------------------------- drafts
 
-export const ClaimSchema = z.object({
-  type: z.enum(['count', 'repo', 'date', 'person']),
-  value: z.union([z.string().min(1).max(120), z.number()]),
-});
-export type Claim = z.infer<typeof ClaimSchema>;
+export interface Claim {
+  type: 'count' | 'repo' | 'date' | 'person';
+  value: string | number;
+}
 
-export const SentenceSchema = z.object({
-  text: z.string().min(1).max(400),
-  evidence_ids: z.array(z.string().max(40)).max(8),
-  claims: z.array(ClaimSchema).max(8).default([]),
-});
-export type Sentence = z.infer<typeof SentenceSchema>;
+export interface Sentence {
+  text: string;
+  evidence_ids: string[];
+  claims: Claim[];
+}
 
 export const SECTIONS = ['opening', 'built', 'fixed', 'helped', 'learned', 'closing'] as const;
 export type Section = (typeof SECTIONS)[number];
 
-export const DraftSchema = z.object({
-  opening: z.array(SentenceSchema).max(3),
-  built: z.array(SentenceSchema).max(6),
-  fixed: z.array(SentenceSchema).max(6),
-  helped: z.array(SentenceSchema).max(6),
-  learned: z.array(SentenceSchema).max(6),
-  closing: z.array(SentenceSchema).max(2),
-});
-export type Draft = z.infer<typeof DraftSchema>;
+/** What a writer produces: sentences per section. Validated by DraftSchema (shared/schema.ts) at the AI boundary. */
+export type Draft = Record<Section, Sentence[]>;
 
 export interface RemovedSentence {
   section: Section;

@@ -28,7 +28,17 @@ const REPOS: Record<string, { lang: string; private: boolean }> = {
   'lumenhq/cli': { lang: 'Go', private: false },
 };
 
-const PEOPLE = ['lena-k', 'dev-raman', 'mo-adeyemi', 'priya-s', 'tomasz-w', 'jules-park', 'ana-ruiz', 'kofi-mensah', 'hana-ito'];
+const PEOPLE = [
+  'lena-k',
+  'dev-raman',
+  'mo-adeyemi',
+  'priya-s',
+  'tomasz-w',
+  'jules-park',
+  'ana-ruiz',
+  'kofi-mensah',
+  'hana-ito',
+];
 
 // [month (1-12), day, repo, title, labels, additions, deletions]
 type PrRow = [number, number, string, string, string[], number, number];
@@ -42,8 +52,24 @@ const PRS: PrRow[] = [
   [2, 12, 'lumenhq/deploy-pipeline', 'Launch the new pipeline for the web team', ['release'], 96, 340],
   [2, 18, 'lumenhq/handbook', 'Write the deploy pipeline guide', ['documentation'], 520, 0],
   [2, 24, 'lumenhq/platform-api', 'Fix connection pool leak under load', ['bug'], 33, 19],
-  [3, 2, 'lumenhq/payments-service', 'Hotfix: retry idempotent charges on gateway timeout', ['incident'], 87, 14],
-  [3, 3, 'lumenhq/payments-service', 'Fix double-write when the ledger replica lags', ['incident', 'bug'], 141, 52],
+  [
+    3,
+    2,
+    'lumenhq/payments-service',
+    'Hotfix: retry idempotent charges on gateway timeout',
+    ['incident'],
+    87,
+    14,
+  ],
+  [
+    3,
+    3,
+    'lumenhq/payments-service',
+    'Fix double-write when the ledger replica lags',
+    ['incident', 'bug'],
+    141,
+    52,
+  ],
   [3, 4, 'lumenhq/infra', 'Raise Postgres failover alarm sensitivity', ['incident'], 18, 6],
   [3, 5, 'lumenhq/payments-service', 'Add circuit breaker around the card gateway', [], 264, 30],
   [3, 6, 'lumenhq/handbook', 'Postmortem: March 2 payments outage', ['documentation'], 310, 0],
@@ -213,7 +239,13 @@ export function sampleEvents(): YearEvent[] {
       title,
       url: null,
       occurredAt: iso(m, d, 9 + Math.floor(rand() * 8), Math.floor(rand() * 60)),
-      meta: { number: 100 + i * 7, additions: add, deletions: del, labels, state: merged ? 'MERGED' : 'OPEN' },
+      meta: {
+        number: 100 + i * 7,
+        additions: add,
+        deletions: del,
+        labels,
+        state: merged ? 'MERGED' : 'OPEN',
+      },
     });
   });
 
