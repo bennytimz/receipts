@@ -20,7 +20,8 @@
     "test": "vitest run",
     "e2e": "playwright test",
     "budget": "node scripts/budget.mjs",
-    "db:generate": "drizzle-kit generate"
+    "db:generate": "drizzle-kit generate",
+    "dev:mock": "node scripts/dev-mock.mjs"
   },
   "dependencies": {
     "@netlify/blobs": "^11.1.12",
