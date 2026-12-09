@@ -35,6 +35,7 @@ export function SyncPage() {
   const [error, setError] = useState<{ code: string; message: string } | null>(null);
   const [done, setDone] = useState(false);
   const started = useRef(false);
+  const restart = useRef<() => Promise<void>>(async () => undefined);
   const installs = useQuery({
     queryKey: ['installations'],
     queryFn: () =>
@@ -68,13 +69,19 @@ export function SyncPage() {
           void qc.invalidateQueries({ queryKey: ['year', 'live'] });
           void qc.invalidateQueries({ queryKey: ['me'] });
         });
+        let over = false;
+        es.addEventListener('done', () => (over = true));
         es.addEventListener('error', (e) => {
           const data = (e as MessageEvent).data as string | undefined;
+          es.close();
           if (data) {
+            over = true;
             const x = JSON.parse(data) as { error: string; message: string };
             setError({ code: x.error, message: x.message });
+          } else if (!over) {
+            // The connection dropped mid-sync: re-attach to the same job.
+            setTimeout(() => void restart.current(), 1500);
           }
-          es.close();
         });
       } catch (err) {
         const x = err instanceof ApiError ? err : null;
@@ -85,6 +92,10 @@ export function SyncPage() {
     },
     [navigate, qc],
   );
+
+  useEffect(() => {
+    restart.current = () => start();
+  }, [start]);
 
   useEffect(() => {
     if (started.current || !me.isSuccess) return;

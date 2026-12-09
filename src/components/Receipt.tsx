@@ -50,7 +50,13 @@ function Total({ value, label, run }: { value: number; label: string; run: boole
 }
 
 export function Receipt({ receipt, person, sample, print = true, editing, onDraftChange }: Props) {
-  const [open, setOpen] = useState<{ key: string; el: HTMLElement; ids: string[]; n: number } | null>(null);
+  const [open, setOpen] = useState<{
+    key: string;
+    el: HTMLElement;
+    ids: string[];
+    n: number;
+    pinned: boolean;
+  } | null>(null);
   const animate = print && !reducedMotion();
   const [printed, setPrinted] = useState(!animate);
   const paperRef = useRef<HTMLDivElement>(null);
@@ -125,13 +131,16 @@ export function Receipt({ receipt, person, sample, print = true, editing, onDraf
               aria-expanded={open?.key === key}
               aria-label={`Receipt ${meta.n}: show the proof for this line (${x.evidenceIds.length} record${x.evidenceIds.length === 1 ? '' : 's'})`}
               onClick={(e) =>
+                // A click pins a popover that hovering opened; a second click closes it.
                 setOpen(
-                  open?.key === key ? null : { key, el: e.currentTarget, ids: x.evidenceIds, n: meta.n },
+                  open?.key === key && open.pinned
+                    ? null
+                    : { key, el: e.currentTarget, ids: x.evidenceIds, n: meta.n, pinned: true },
                 )
               }
               onMouseEnter={(e) => {
                 if (matchMedia('(hover: hover)').matches && !open)
-                  setOpen({ key, el: e.currentTarget, ids: x.evidenceIds, n: meta.n });
+                  setOpen({ key, el: e.currentTarget, ids: x.evidenceIds, n: meta.n, pinned: false });
               }}
             >
               {meta.n}
