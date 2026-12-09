@@ -54,9 +54,11 @@ const isSecure = () =>
   process.env.NETLIFY_DEV !== 'true' && !process.env.VITEST && process.env.NODE_ENV !== 'test';
 
 function origin(c: Context): string {
+  // APP_ORIGIN pins it locally, where netlify dev proxies through a random port.
+  if (process.env.APP_ORIGIN) return process.env.APP_ORIGIN;
   if (process.env.URL && isSecure()) return process.env.URL;
   const u = new URL(c.req.url);
-  const host = c.req.header('x-forwarded-host') ?? u.host;
+  const host = c.req.header('x-forwarded-host') ?? c.req.header('host') ?? u.host;
   const proto = c.req.header('x-forwarded-proto') ?? u.protocol.replace(':', '');
   return `${proto}://${host}`;
 }
@@ -256,7 +258,15 @@ async function startSync(
       // Rate limits and outages keep the run open, so the next start resumes from its cursor.
       if (kind === 'auth') await store.finishRun(db, runId, 'failed', kind).catch(() => undefined);
       else await store.markRunError(db, runId, kind).catch(() => undefined);
-      log('sync stopped', { user: userId, kind });
+      log('sync stopped', {
+        user: userId,
+        kind,
+        error: err instanceof Error ? err.name : 'unknown',
+        // Messages can quote titles, so they're logged on a local machine only.
+        ...(process.env.NETLIFY_DEV === 'true' && err instanceof Error
+          ? { detail: err.message.slice(0, 300) }
+          : {}),
+      });
       fail(kind);
     } finally {
       job.finished = true;
@@ -375,6 +385,18 @@ export function createApp() {
     const s = c.get('session');
     if (s && s.exp < Date.now()) c.set('session', null);
     await next();
+    // One Set-Cookie per response, at most: some proxies keep only the last
+    // one. So sign-in sets the session alone, and the CSRF cookie (readable by
+    // the page, for the double-submit check) follows on the next API call.
+    if (c.get('session') && !getCookie(c, CSRF) && !c.res.headers.has('set-cookie')) {
+      setCookie(c, CSRF, randomToken(18), {
+        httpOnly: false,
+        secure: isSecure(),
+        sameSite: 'Lax',
+        path: '/',
+        maxAge: SESSION_DAYS * 86_400,
+      });
+    }
     c.header('X-Content-Type-Options', 'nosniff');
     c.header('Referrer-Policy', 'strict-origin-when-cross-origin');
     c.header('X-Frame-Options', 'DENY');
@@ -447,7 +469,8 @@ export function createApp() {
     const code = c.req.query('code');
     const state = c.req.query('state');
     const saved = unsign<{ state: string; verifier: string; exp: number }>(getCookie(c, OAUTH));
-    deleteCookie(c, OAUTH, { path: '/auth' });
+    // The OAuth cookie is left to expire (ten minutes): its state is single-use,
+    // and each response sets at most one cookie (see the middleware above).
     if (c.req.query('error')) return c.redirect('/?error=denied');
     // Arriving from "install the app" carries no state of ours: sign in properly.
     if (!state && c.req.query('installation_id')) return c.redirect('/auth/login');
@@ -480,13 +503,6 @@ export function createApp() {
       path: '/',
       maxAge: SESSION_DAYS * 86_400,
     });
-    setCookie(c, CSRF, randomToken(18), {
-      httpOnly: false,
-      secure: isSecure(),
-      sameSite: 'Lax',
-      path: '/',
-      maxAge: SESSION_DAYS * 86_400,
-    });
     log('signed in', { user: user.id });
     const last = await store.latestRun(db, user.id);
     return c.redirect(last?.status === 'done' ? '/app' : '/app/sync');
@@ -494,7 +510,6 @@ export function createApp() {
 
   app.post('/api/logout', (c) => {
     deleteCookie(c, SESSION, { path: '/' });
-    deleteCookie(c, CSRF, { path: '/' });
     return c.json({ ok: true });
   });
 
@@ -562,11 +577,11 @@ export function createApp() {
       await new Promise<void>((resolve) => {
         const listener = (p: Progress | { error: string; message: string }) => {
           const isError = 'error' in p;
-          void stream.writeSSE({
-            event: isError ? 'error' : p.phase === 'done' ? 'done' : 'progress',
-            data: JSON.stringify(p),
-          });
-          if (isError || (!isError && p.phase === 'done')) finish();
+          const last = isError || p.phase === 'done';
+          // Close only once the final event is written, or it can be lost.
+          void stream
+            .writeSSE({ event: isError ? 'error' : last ? 'done' : 'progress', data: JSON.stringify(p) })
+            .finally(() => last && finish());
         };
         const heartbeat = setInterval(() => void stream.writeSSE({ event: 'ping', data: '' }), 15_000);
         const finish = () => {
@@ -812,7 +827,6 @@ export function createApp() {
     yearCache.delete(s.uid);
     jobs.delete(s.uid);
     deleteCookie(c, SESSION, { path: '/' });
-    deleteCookie(c, CSRF, { path: '/' });
     log('deleted everything', { user: s.uid });
     return c.json({ ok: true });
   });

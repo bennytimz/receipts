@@ -52,6 +52,7 @@ export async function applyMigrations(
 async function openPglite(dataDir?: string): Promise<Db> {
   const { PGlite } = await import('@electric-sql/pglite');
   const { drizzle } = await import('drizzle-orm/pglite');
+  if (dataDir) fs.mkdirSync(path.dirname(dataDir), { recursive: true });
   const client = new PGlite(dataDir);
   await applyMigrations(
     (s) => client.exec(s),
