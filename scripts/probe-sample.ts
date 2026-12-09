@@ -1,0 +1,15 @@
+import { sampleEvents, SAMPLE_USER } from '../shared/sample-year.ts';
+import { classifyAll } from '../shared/classify.ts';
+import { buildPack } from '../shared/evidence.ts';
+import { plainDraft } from '../shared/writer.ts';
+import { verifyDraft } from '../shared/verify.ts';
+const ev = sampleEvents();
+const cl = classifyAll(ev, SAMPLE_USER.knownLanguages);
+const pack = buildPack(cl, { year: 2026, login: 'samokafor', timeZone: SAMPLE_USER.timeZone });
+console.log('events', ev.length, 'facts', pack.facts.map((f) => `${f.id}=${f.value}`).join(' '));
+console.log('hl', JSON.stringify(pack.highlights));
+const d = plainDraft(pack);
+const v = verifyDraft(d, pack);
+console.log(JSON.stringify(v.report, null, 1));
+for (const [s, xs] of Object.entries(v.draft)) for (const x of xs) console.log(s, '|', x.text, x.evidenceIds.join(','));
+console.log('pack json chars', JSON.stringify(buildPack(cl, { year: 2026, login: 'samokafor', perBucket: 6 })).length);
