@@ -53,7 +53,7 @@ export interface PackOptions {
 function score(e: ClassifiedEvent, kept: Set<string>): number {
   let s = 1;
   if (e.kind === 'note') s += 3;
-  if (kept.has(e.id)) s += 3;
+  if (kept.has(e.id)) s += 5;
   if (e.kind === 'pr_merged') s += 1.5;
   if (e.kind === 'issue_closed') s += 0.5;
   const size = (e.meta.additions ?? 0) + (e.meta.deletions ?? 0);
@@ -180,7 +180,7 @@ export function buildPack(events: ClassifiedEvent[], opts: PackOptions): Evidenc
           url: last.e.url,
           eventIds: rs.map((r) => r.e.id),
           count: rs.length,
-          s: 2 + Math.log2(rs.length + 1) + (rs.some((r) => kept.has(r.e.id)) ? 3 : 0),
+          s: 2 + Math.log2(rs.length + 1) + (rs.some((r) => kept.has(r.e.id)) ? 5 : 0),
         });
       }
     }

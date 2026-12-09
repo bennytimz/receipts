@@ -111,7 +111,7 @@ export function parseCaps(env: Record<string, string | undefined>): CapConfig {
  * the meter tracks the union of [query start, query end + idle].
  */
 export class DbMeter {
-  private awakeUntil = 0;
+  private awakeUntil = Number.NEGATIVE_INFINITY;
   private totalMs = 0;
   private unflushedMs = 0;
   wakes = 0;
