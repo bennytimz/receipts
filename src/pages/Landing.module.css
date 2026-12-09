@@ -1,0 +1,232 @@
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items: start;
+  padding-block: clamp(2.5rem, 6vw, 5.5rem) 3rem;
+}
+.title {
+  font-size: var(--step-4);
+  line-height: 1.02;
+  margin-top: 1rem;
+}
+.title em {
+  font-style: italic;
+  color: var(--verified);
+}
+.lede {
+  margin-top: 1.4rem;
+  font-size: var(--step-1);
+  line-height: 1.45;
+  color: var(--ink-2);
+  max-width: 34ch;
+}
+.ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+.promise {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  margin-top: 1.6rem;
+  color: var(--muted);
+  font-size: 0.93rem;
+  max-width: 44ch;
+}
+.promise svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 0.15rem;
+  color: var(--verified);
+}
+.receiptCol {
+  position: relative;
+  max-width: 460px;
+  width: 100%;
+  justify-self: end;
+}
+.caption {
+  margin-top: 1.4rem;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.section {
+  padding-block: clamp(3rem, 7vw, 5.5rem);
+  border-top: 1px solid var(--rule);
+}
+.sectionHead {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: 2rem;
+  align-items: end;
+  margin-bottom: 2.5rem;
+}
+.h2 {
+  font-size: var(--step-3);
+}
+.sub {
+  color: var(--ink-2);
+  font-size: var(--step-1);
+  line-height: 1.45;
+  max-width: 40ch;
+}
+
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--ink);
+}
+.step {
+  padding: 1.4rem 1.6rem 1.6rem 0;
+  border-right: 1px dashed var(--rule-strong);
+  margin-right: 1.6rem;
+}
+.step:last-child {
+  border-right: 0;
+  margin-right: 0;
+}
+.stepNum {
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+}
+.stepTitle {
+  font-family: var(--serif);
+  font-size: var(--step-2);
+  margin: 0.6rem 0 0.5rem;
+}
+.step p {
+  color: var(--ink-2);
+}
+
+.glue {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  gap: clamp(2rem, 5vw, 4rem);
+  align-items: center;
+}
+.quote {
+  font-family: var(--serif);
+  font-size: var(--step-3);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  margin: 0;
+}
+.quote mark {
+  background: linear-gradient(transparent 62%, var(--highlight-soft) 0);
+  color: inherit;
+}
+.statCard {
+  padding: 1.6rem;
+  border-left: 3px solid var(--helped);
+  background: var(--paper-raised);
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+.statNum {
+  font-family: var(--mono);
+  font-size: var(--step-4);
+  font-weight: 500;
+  line-height: 1;
+  color: var(--helped);
+}
+
+.cut {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.2rem;
+}
+.cutLine {
+  font-family: var(--mono);
+  font-size: 0.95rem;
+  padding: 1.2rem 1.3rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--rule);
+  background: var(--paper-raised);
+  position: relative;
+}
+.cutLine.bad s {
+  text-decoration-color: var(--stamp);
+  text-decoration-thickness: 2px;
+  color: var(--muted);
+}
+.why {
+  display: block;
+  margin-top: 0.8rem;
+  font-family: var(--sans);
+  font-size: 0.88rem;
+}
+.bad .why {
+  color: var(--stamp);
+}
+.good .why {
+  color: var(--verified);
+}
+
+.privacy {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.privacy > div {
+  padding: 1.4rem 1.5rem;
+  border-right: 1px solid var(--rule);
+  background: var(--paper-raised);
+}
+.privacy > div:last-child {
+  border-right: 0;
+}
+.privacy h3 {
+  font-size: var(--step-1);
+  margin-bottom: 0.4rem;
+}
+.privacy p {
+  color: var(--ink-2);
+  font-size: 0.95rem;
+}
+.closing {
+  text-align: left;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+@media (max-width: 900px) {
+  .hero,
+  .glue,
+  .sectionHead,
+  .cut {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .receiptCol {
+    justify-self: center;
+  }
+  .steps,
+  .privacy {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .step {
+    border-right: 0;
+    margin-right: 0;
+    border-bottom: 1px dashed var(--rule-strong);
+    padding-right: 0;
+  }
+  .privacy > div {
+    border-right: 0;
+    border-bottom: 1px solid var(--rule);
+  }
+}

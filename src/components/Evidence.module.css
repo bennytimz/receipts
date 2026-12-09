@@ -1,0 +1,150 @@
+.pop {
+  position: absolute;
+  z-index: 40;
+  width: min(380px, calc(100vw - 24px));
+  max-height: min(420px, 70vh);
+  overflow: auto;
+  padding: 0.6rem;
+  display: grid;
+  gap: 0.5rem;
+  border-radius: 12px;
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  box-shadow: var(--shadow);
+  font-family: var(--sans);
+  font-size: 0.92rem;
+  color: var(--ink);
+  animation: pop 160ms var(--ease);
+  text-align: left;
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+.popHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.1rem 0.2rem 0.2rem;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.popHead span:last-child {
+  color: var(--verified);
+}
+
+/* A GitHub-style record card, in Receipts' palette. */
+.card {
+  border: 1px solid var(--rule-strong);
+  border-radius: 8px;
+  background: var(--paper-raised);
+  overflow: hidden;
+}
+.cardTop {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.7rem;
+  border-bottom: 1px solid var(--rule);
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-family: var(--mono);
+  min-width: 0;
+}
+.cardTop .repo {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cardBody {
+  padding: 0.6rem 0.7rem 0.7rem;
+  display: grid;
+  gap: 0.35rem;
+}
+.title {
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.number {
+  color: var(--muted);
+  font-weight: 400;
+}
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.8rem;
+  align-items: center;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.state {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 0.74rem;
+  font-weight: 500;
+  background: var(--verified);
+}
+.state[data-kind='review_given'] {
+  background: #4a6fa5;
+}
+.state[data-kind='issue_opened'],
+.state[data-kind='issue_closed'] {
+  background: var(--fixed);
+}
+.state[data-kind='commit_batch'] {
+  background: var(--ink-2);
+  color: var(--paper);
+}
+.state[data-kind='note'] {
+  background: var(--learned);
+  color: #1b1a17;
+}
+.icon {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+.link {
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+.fact {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px dashed var(--rule-strong);
+  border-radius: 8px;
+  background: var(--paper-raised);
+}
+.fact strong {
+  font-family: var(--mono);
+  font-size: 1.15rem;
+  font-weight: 500;
+}
+.factLabel {
+  font-size: 0.86rem;
+}
+.factSub {
+  grid-column: 1 / -1;
+  font-size: 0.76rem;
+  color: var(--muted);
+  font-family: var(--mono);
+}
+.sampleNote {
+  font-size: 0.76rem;
+  color: var(--muted);
+  font-style: italic;
+}
