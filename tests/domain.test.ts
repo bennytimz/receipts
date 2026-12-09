@@ -31,6 +31,34 @@ describe('classifier rules', () => {
     const all = classifyAll([ev({ id: 'v', title: 'Updates' })], ['TypeScript']);
     expect(unclear(all).map((e) => e.id)).toEqual(['v']);
   });
+  // Real titles from a live sync: the conventional-commit prefix is the author's intent.
+  it('trusts a feat: prefix over fix-sounding words', () =>
+    expect(
+      classify(
+        ev({ id: 'c1', title: 'feat(client): exponential backoff retry for transient 5xx errors' }),
+        ctx,
+      ).bucket,
+    ).toBe('built'));
+  it('trusts a feat: prefix over a docs label', () =>
+    expect(
+      classify(
+        ev({
+          id: 'c2',
+          title: 'feat(dexscreener): add action provider',
+          meta: { labels: ['documentation'] },
+        }),
+        ctx,
+      ).bucket,
+    ).toBe('built'));
+  it('maps fix:, docs: and chore: prefixes', () => {
+    expect(classify(ev({ id: 'c3', title: 'fix(flop): fail closed on errors' }), ctx).bucket).toBe('fixed');
+    expect(classify(ev({ id: 'c4', title: 'docs: add TIP-1034 page' }), ctx).bucket).toBe('helped');
+    expect(classify(ev({ id: 'c5', title: 'chore(deps): bump vite' }), ctx).bucket).toBe('fixed');
+  });
+  it('still counts a first feat: in a new language as Learned', () => {
+    const events = [ev({ id: 'c6', title: 'feat(skills): add a skill', language: 'Python' })];
+    expect(classifyAll(events, ['TypeScript'])[0]?.bucket).toBe('learned');
+  });
   it('sorts notes about helping into Helped', () =>
     expect(
       classify(ev({ id: 'n', kind: 'note', repo: null, title: 'Unblocked the payments team' }), ctx).bucket,

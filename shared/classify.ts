@@ -12,6 +12,19 @@ const BUILD =
   /\b(feat(ure)?|add(s|ed)?|launch(es|ed)?|implement(s|ed)?|introduce[sd]?|support|new|build|ship(s|ped)?|create[sd]?|enable[sd]?|release|v\d|api|endpoint|dashboard|page|flow)\b/i;
 const MAINTAIN =
   /\b(refactor|cleanup|clean up|perf(ormance)?|speed up|faster|optimi[sz]e|upgrade|bump|migrate|deprecate|remove|lint|ci)\b/i;
+/** Conventional-commit prefix ("feat(api)!: …"): the author's own label, so it wins. */
+const CONVENTIONAL = /^\s*([a-z]+)(\([^)]*\))?!?:/i;
+const MAINTENANCE_TYPES = new Set([
+  'chore',
+  'refactor',
+  'perf',
+  'ci',
+  'build',
+  'style',
+  'test',
+  'tests',
+  'revert',
+]);
 const BUG_LABEL = /bug|incident|regression|defect|sev/i;
 const DOC_LABEL = /doc|good first issue|help wanted|question/i;
 
@@ -90,6 +103,16 @@ export function classify(e: YearEvent, ctx: ClassifyContext): Classification {
       return rule('built', 0.45, 'An issue proposing work');
     case 'pr_authored':
     case 'pr_merged': {
+      const type = CONVENTIONAL.exec(e.title)?.[1]?.toLowerCase();
+      if (type === 'fix' || type === 'hotfix') return rule('fixed', 0.9, 'Marked as a fix (fix:)');
+      if (type === 'docs' || type === 'doc') return rule('helped', 0.85, 'Docs that help others (docs:)');
+      if (type === 'feat' || type === 'feature') {
+        if (isFirstInNewLanguage(e, ctx))
+          return rule('learned', 0.75, `Your first ${e.language} work this year`);
+        return rule('built', 0.9, 'Marked as a feature (feat:)');
+      }
+      if (type && MAINTENANCE_TYPES.has(type))
+        return rule('fixed', 0.65, `Maintenance that keeps things running (${type}:)`);
       if (BUG_LABEL.test(labels)) return rule('fixed', 0.9, 'Labelled as a bug fix');
       if (/doc/i.test(labels)) return rule('helped', 0.85, 'Docs that help others');
       if (FIX.test(text)) return rule('fixed', 0.85, 'The title describes a fix');
