@@ -1,0 +1,65 @@
+# Receipts on Netlify. Manual deploys only (no Git link): `netlify deploy --prod --build`.
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+# `netlify dev` serves the built app from dist and runs Netlify Server for /api and /auth.
+[dev]
+  framework = "#static"
+  publish = "dist"
+  port = 8888
+  autoLaunch = false
+
+# Single-page app routes. Unknown paths fall through to 404.html (the app shell), status 404.
+[[redirects]]
+  from = "/sample"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/sample/*"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/app"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/app/*"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/connect"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/engineering"
+  to = "/index.html"
+  status = 200
+[[redirects]]
+  from = "/why"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://avatars.githubusercontent.com; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://github.com; object-src 'none'"
+    Strict-Transport-Security = "max-age=31536000; includeSubDomains"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "DENY"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
