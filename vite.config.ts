@@ -3,10 +3,27 @@ import react from '@vitejs/plugin-react';
 import fs from 'node:fs';
 
 // The SPA renders its own 404, so Netlify's 404.html is the app shell.
+// The sample gets its own copy too, so link previews show Sam's card.
 const notFoundPage = () => ({
   name: 'receipts-404',
   closeBundle() {
-    if (fs.existsSync('dist/index.html')) fs.copyFileSync('dist/index.html', 'dist/404.html');
+    if (!fs.existsSync('dist/index.html')) return;
+    const html = fs.readFileSync('dist/index.html', 'utf8');
+    fs.writeFileSync('dist/404.html', html);
+    fs.mkdirSync('dist/sample', { recursive: true });
+    fs.writeFileSync(
+      'dist/sample/index.html',
+      html
+        .replace('/og/landing.png', '/og/sample.png')
+        .replace(
+          'content="https://receipts-year.netlify.app/"',
+          'content="https://receipts-year.netlify.app/sample"',
+        )
+        .replace(
+          'content="Receipts — your year, with proof"',
+          'content="Sam Okafor’s 2026, with receipts · a sample year"',
+        ),
+    );
   },
 });
 
