@@ -311,6 +311,10 @@
   .paper::after {
     display: none;
   }
+  .marker,
+  .marker:focus-visible {
+    outline: none !important;
+  }
   .marker {
     border: 0;
     padding: 0;
