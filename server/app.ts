@@ -27,10 +27,11 @@ import {
   GitHubError,
   githubWeb,
   listInstallations,
+  redactPath,
   refreshAccess,
   revokeGrant,
 } from './github/client.ts';
-import { githubSource, runSync, type Progress } from './github/sync.ts';
+import { githubSource, runSync, weekStart, type Progress } from './github/sync.ts';
 import { unclear } from '../shared/classify.ts';
 import { runtimeConfig, sampleDraft } from './runtime-config.ts';
 
@@ -209,10 +210,15 @@ async function startSync(
       };
       return job;
     }
-    // Incremental after the first import: from two days before the last good run.
+    // Incremental after the first import: from the Monday on or before two days
+    // before the last good run. Commits are stored per repo per whole week, so
+    // the window must start on a week boundary, or a partial week's count
+    // would overwrite the full one.
     const from =
       last?.status === 'done' && last.finishedAt
-        ? new Date(last.finishedAt.getTime() - 2 * 86_400_000)
+        ? new Date(
+            `${weekStart(new Date(last.finishedAt.getTime() - 2 * 86_400_000).toISOString())}T00:00:00Z`,
+          )
         : new Date(now.getTime() - 365 * 86_400_000);
     run = await store.startRun(db, userId);
     run.cursor = { phase: 'prs', after: null, from: from.toISOString(), to: now.toISOString() };
@@ -263,10 +269,20 @@ async function startSync(
         user: userId,
         kind,
         error: err instanceof Error ? err.name : 'unknown',
-        // Messages can quote titles, so they're logged on a local machine only.
-        ...(process.env.NETLIFY_DEV === 'true' && err instanceof Error
-          ? { detail: err.message.slice(0, 300) }
-          : {}),
+        // GitHubError messages carry only types, codes and index-free paths, and
+        // Zod issues are reduced to code and path. Other messages can quote
+        // titles, so they are logged on a local machine only.
+        detail:
+          err instanceof GitHubError
+            ? err.message.slice(0, 300)
+            : err instanceof z.ZodError
+              ? err.issues
+                  .slice(0, 3)
+                  .map((i) => `${i.code} at ${redactPath(i.path)}`)
+                  .join(', ')
+              : process.env.NETLIFY_DEV === 'true' && err instanceof Error
+                ? err.message.slice(0, 300)
+                : '',
       });
       fail(kind);
     } finally {
